@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://v5huwjj5ykco"]
+
+[ext_resource type="Script" uid="uid://te03yxva333v" path="res://Scripts/Weapons/Shield.gd" id="1_shield"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_shield"]
+size = Vector3(0.5, 0.8, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shield"]
+albedo_color = Color(0.62, 0.65, 0.7, 1)
+metallic = 0.5
+roughness = 0.4
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shield"]
+size = Vector3(0.49586183, 0.79437256, 0.06)
+
+[node name="TestSheild" type="Node3D" unique_id=341205530]
+script = ExtResource("1_shield")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=912837465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.63638973)
+mesh = SubResource("BoxMesh_shield")
+surface_material_override/0 = SubResource("StandardMaterial3D_shield")
+
+[node name="Blockbox" type="Area3D" parent="." unique_id=912837466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.63638973)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Blockbox" unique_id=912837467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0026916265, 0.0011291504, 0)
+shape = SubResource("BoxShape3D_shield")
+
+[node name="BlockVfx" type="Marker3D" parent="." unique_id=912837468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.63638973)

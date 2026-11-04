@@ -1,0 +1,133 @@
+[gd_scene format=3 uid="uid://ch6bo1g1pvgcw"]
+
+[ext_resource type="Script" uid="uid://bwabh6moswlwi" path="res://Scripts/UI/hud.gd" id="1_omqfp"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/LockOnReticle.tscn" id="2_reticle"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
+bg_color = Color(0, 0, 0, 0.57254905)
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yf5fn"]
+bg_color = Color(1, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_57qmd"]
+bg_color = Color(0, 0, 0, 0.36078432)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d0u6y"]
+bg_color = Color(0, 1, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3gngh"]
+bg_color = Color(0.14901961, 0.20784314, 0.1764706, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5058824, 0.60784316, 0.47058824, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+
+[sub_resource type="SystemFont" id="SystemFont_sd512"]
+font_names = PackedStringArray("SimSun-ExtB")
+font_weight = 999
+
+[sub_resource type="LabelSettings" id="LabelSettings_entsu"]
+font = SubResource("SystemFont_sd512")
+font_size = 40
+font_color = Color(0, 1, 1, 1)
+outline_color = Color(0, 1, 1, 1)
+
+[node name="Hud" type="CanvasLayer" unique_id=1373071319]
+script = ExtResource("1_omqfp")
+player_health_path = NodePath("../Player/PlayerHealth")
+player_stamina_path = NodePath("../Player/PlayerStamina")
+lock_on_path = NodePath("../Player/LockOn")
+camera_path = NodePath("../Player/CameraPivot/SpringArm3D/Camera3D")
+
+[node name="Root" type="Control" parent="." unique_id=1577660164]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PlayerHUD" type="Control" parent="Root" unique_id=2028101894]
+custom_minimum_size = Vector2(23.04, 0)
+layout_mode = 1
+anchor_left = 0.036000002
+anchor_top = 0.048
+anchor_right = 0.441
+anchor_bottom = 0.156
+offset_left = 0.52799606
+offset_top = -0.10400009
+offset_right = -0.03201294
+offset_bottom = -0.088005066
+
+[node name="HealthBar" type="ProgressBar" parent="Root/PlayerHUD" unique_id=213318760]
+custom_minimum_size = Vector2(400, 7)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.13900001
+anchor_top = 0.386
+anchor_right = 0.998
+anchor_bottom = 0.5
+offset_left = 0.2259903
+offset_top = -0.020000458
+offset_right = -0.06802368
+offset_bottom = -1.0
+grow_vertical = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
+theme_override_styles/background = SubResource("StyleBoxFlat_g4v7s")
+theme_override_styles/fill = SubResource("StyleBoxFlat_yf5fn")
+value = 20.11
+show_percentage = false
+
+[node name="StaminaBar" type="ProgressBar" parent="Root/PlayerHUD" unique_id=456259686]
+custom_minimum_size = Vector2(320, 5)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.15
+anchor_top = 0.5
+anchor_right = 0.837
+anchor_bottom = 0.57100004
+offset_left = 0.099998474
+offset_right = -0.041992188
+offset_bottom = 0.02999878
+grow_vertical = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+theme_override_styles/background = SubResource("StyleBoxFlat_57qmd")
+theme_override_styles/fill = SubResource("StyleBoxFlat_d0u6y")
+max_value = 60.0
+value = 12.98
+show_percentage = false
+
+[node name="PearlIcon" type="Panel" parent="Root/PlayerHUD" unique_id=479065350]
+custom_minimum_size = Vector2(70, 70)
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.15
+anchor_bottom = 1.0
+offset_right = 0.099998474
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_3gngh")
+
+[node name="PearlAmount" type="Label" parent="Root/PlayerHUD/PearlIcon" unique_id=35340265]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.21400002
+anchor_top = 0.2
+anchor_right = 0.786
+anchor_bottom = 0.786
+offset_left = 0.01999855
+offset_right = -0.020000458
+offset_bottom = -0.020000458
+text = "99"
+label_settings = SubResource("LabelSettings_entsu")
+
+[node name="LockOnReticle" parent="Root" instance=ExtResource("2_reticle")]
+debug_center_on_start = false

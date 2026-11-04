@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://mik4iawbni65"]
+
+[ext_resource type="Script" uid="uid://c6p6qjuo0wi8q" path="res://Scripts/Player/player.gd" id="1_xpcdj"]
+[ext_resource type="Script" uid="uid://lpocc0270d40" path="res://Scripts/Player/player_camera.gd" id="3_mtuoh"]
+[ext_resource type="Script" uid="uid://da5688q86txr" path="res://Scripts/Combat/CombatController.gd" id="4_mtuoh"]
+[ext_resource type="Script" uid="uid://kqtfg1mdmyi6" path="res://Scripts/Player/player_health.gd" id="5_dd0ac"]
+[ext_resource type="PackedScene" uid="uid://b8qe1tpne6flp" path="res://Scenes/Player/animation/y_bot.tscn" id="5_ybot"]
+[ext_resource type="Script" uid="uid://bd6tkilrvt8no" path="res://Scripts/Player/player_stamina.gd" id="6_0u5uq"]
+[ext_resource type="Script" uid="uid://b1e1gfljg1g3v" path="res://Scripts/Combat/Hurtbox.gd" id="7_hurtbox"]
+[ext_resource type="Script" uid="uid://b4v0l70vkhcgx" path="res://Scripts/Player/lock_on.gd" id="8_lockon"]
+[ext_resource type="Script" uid="uid://cpkpofkwo4vbf" path="res://Scripts/Player/player_defense.gd" id="9_defense"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g4v7s"]
+radius = 0.49658203
+height = 1.9953613
+
+[node name="Player" type="CharacterBody3D" unique_id=99639898]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_xpcdj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1439781404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99768066, 0)
+shape = SubResource("CapsuleShape3D_g4v7s")
+
+[node name="Hurtbox" type="Area3D" parent="." unique_id=488132007]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("7_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=2141784308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99768066, 0)
+shape = SubResource("CapsuleShape3D_g4v7s")
+
+[node name="Model" type="Node3D" parent="." unique_id=932805966]
+
+[node name="UAL1_Standard" parent="Model" unique_id=383031239 instance=ExtResource("5_ybot")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=1221099893]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1.5, 0)
+script = ExtResource("3_mtuoh")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=706026732]
+spring_length = 4.0
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=492847789]
+current = true
+far = 4011.65
+
+[node name="CombatController" type="Node" parent="." unique_id=1095497271]
+script = ExtResource("4_mtuoh")
+weapon_path = NodePath("../Model/UAL1_Standard/Armature/GeneralSkeleton/RightHandAttachment/TestSword")
+
+[node name="PlayerHealth" type="Node" parent="." unique_id=1047716904]
+script = ExtResource("5_dd0ac")
+
+[node name="PlayerStamina" type="Node" parent="." unique_id=1531122880]
+script = ExtResource("6_0u5uq")
+
+[node name="LockOn" type="Node" parent="." unique_id=1868712471]
+script = ExtResource("8_lockon")
+target_height_offset = 0.5
+
+[node name="PlayerDefense" type="Node" parent="." unique_id=1868712472]
+script = ExtResource("9_defense")
