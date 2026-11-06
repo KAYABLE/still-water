@@ -226,21 +226,47 @@ func _physics_process(delta: float) -> void:
         "move_backward"
 	)
 
-	var cam_basis := camera_pivot.global_basis
+	var is_locked := _has_valid_lock_target()
+	var direction := Vector3.ZERO
 
-	var cam_forward := -cam_basis.z
-	var cam_right := cam_basis.x
+	if is_locked:
+		# 8-axis movement relative to lock-on target (Souls-like tank controls)
+		var to_target := lock_target.global_position - global_position
+		to_target.y = 0.0
+		var lock_angle: float = 0.0
+		if to_target.length_squared() > 0.0001:
+			lock_angle = atan2(-to_target.x, -to_target.z)
 
-	cam_forward.y = 0.0
-	cam_right.y = 0.0
+		var forward_vec := Vector3(
+			-sin(lock_angle),
+			0.0,
+			-cos(lock_angle)
+		).normalized()
+		var right_vec := Vector3(
+			-cos(lock_angle),
+			0.0,
+			sin(lock_angle)
+		).normalized()
+		direction = (
+			right_vec * input_dir.x
+			- forward_vec * input_dir.y
+		).normalized()
+	else:
+		var cam_basis := camera_pivot.global_basis
 
-	cam_forward = cam_forward.normalized()
-	cam_right = cam_right.normalized()
+		var cam_forward := -cam_basis.z
+		var cam_right := cam_basis.x
 
-	var direction := (
-		cam_right * input_dir.x
-		- cam_forward * input_dir.y
-	).normalized()
+		cam_forward.y = 0.0
+		cam_right.y = 0.0
+
+		cam_forward = cam_forward.normalized()
+		cam_right = cam_right.normalized()
+
+		direction = (
+			cam_right * input_dir.x
+			- cam_forward * input_dir.y
+		).normalized()
 
 	# ----------------------------------------------
 	# SPACE: BACKSTEP / ROLL

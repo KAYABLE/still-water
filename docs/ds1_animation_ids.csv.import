@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ckep6kqhubskv"
+
+[deps]
+
+files=["res://docs/ds1_animation_ids.anim.translation", "res://docs/ds1_animation_ids.action.translation", "res://docs/ds1_animation_ids.notes.translation", "res://docs/ds1_animation_ids.id.translation"]
+
+source_file="res://docs/ds1_animation_ids.csv"
+dest_files=["res://docs/ds1_animation_ids.anim.translation", "res://docs/ds1_animation_ids.action.translation", "res://docs/ds1_animation_ids.notes.translation", "res://docs/ds1_animation_ids.id.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

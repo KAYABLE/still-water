@@ -1,3 +1,9 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Large animation files (exceed GitHub 100MB limit)
+Scenes/Player/animation/UAL1_Standard_DS1.glb
+Scenes/Player/animation/UAL1_Standard_DS1.glb.import
+Scenes/Player/animation/UAL1_Standard_DS1_FixedFingers.glb
+Scenes/Player/animation/UAL1_Standard_DS1_FixedFingers.glb.import

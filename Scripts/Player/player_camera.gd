@@ -9,7 +9,7 @@ extends Node3D
 @export var lock_target_height_offset: float = 1.0
 @export var lock_pitch_bias_deg: float = -4.0
 @export var lock_pivot_height: float = 3.6
-@export var lock_camera_distance: float = 6.5
+@export var lock_camera_distance: float = 4.5
 @export var lock_height_lerp_speed: float = 10.0
 
 @onready var spring_arm: SpringArm3D = $SpringArm3D
