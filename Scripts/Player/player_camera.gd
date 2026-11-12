@@ -26,6 +26,8 @@ var _base_spring_length: float
 func _ready() -> void:
 	_base_position = position
 	_base_spring_length = spring_arm.spring_length
+	yaw = rotation.y
+	pitch = spring_arm.rotation.x
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 

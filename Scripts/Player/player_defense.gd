@@ -8,6 +8,26 @@ extends Node
 # full damage vs. blocked vs. guard break.
 # ==================================================
 
+# Direction order of the 8 outer points of the ShieldLocomotion
+# blend space, which is also the clip order of a walk set
+# (forward, back, left, right, then the four diagonals).
+const BLOCK_WALK_DIRS: Array[Vector2] = [
+	Vector2(0.0, 1.0),
+	Vector2(0.0, -1.0),
+	Vector2(-1.0, 0.0),
+	Vector2(1.0, 0.0),
+	Vector2(-0.7071, 0.7071),
+	Vector2(0.7071, 0.7071),
+	Vector2(-0.7071, -0.7071),
+	Vector2(0.7071, -0.7071),
+]
+
+# First AnimID of every walk set: light 200, medium 300,
+# heavy 310. Only the light set has diagonal clips.
+const BLOCK_WALK_BASES: Array[int] = [200, 300, 310]
+const BLOCK_WALK_LIGHT_BASE: int = 200
+const BLOCK_WALK_DIAGONAL_BASE: int = 204
+
 signal block_state_changed(is_blocking: bool)
 signal blocked(amount: float)
 signal guard_broken
@@ -21,8 +41,40 @@ signal guard_broken
 @export var block_action: StringName = &"leftAttack"
 @export var block_arc_deg: float = 120.0
 @export var stamina_cost_per_damage: float = 0.8
-@export var block_move_speed_multiplier: float = 0.45
+## Movement speed while blocking. 0 = the character stays put
+## and only the legs animate through the 8-way blend space.
+@export var block_move_speed_multiplier: float = 0.5
 @export var guard_break_stagger_time: float = 0.5
+@export var shield_blend_time: float = 0.15
+
+@export_group("Block Animations")
+
+## Idle blocking pose. Feeds the center of the ShieldLocomotion
+## 8-way blend space and the upper-body Sword_Idle blend.
+## Each entry must start with the clip id (e.g. "a00_0001 ...");
+## add a line here to expose another clip from the library.
+@export_enum(
+	"a00_0005 Shield block",
+	"a00_0001 Blocking with shield",
+	"a00_0003 Blocking with greatshield",
+	"a02_0001 Shield guard (set a02)",
+	"a03_0001 Shield guard (set a03)",
+	"a10_0001 Greatshield guard (set a10)",
+	"a12_0001 Greatshield guard (set a12)",
+	"a13_0001 Greatshield guard (set a13)",
+	"a15_0001 Shield guard (set a15)"
+)
+var block_idle_animation: String = "a00_0005 Shield block"
+
+## Walk clips used while blocking and moving (ShieldLocomotion).
+## The medium and heavy sets only ship the four straight
+## directions, so their diagonals fall back to the light set.
+@export_enum(
+	"Light (a00_02xx full 8-way):0",
+	"Medium (a00_03xx):1",
+	"Heavy (a00_031x):2"
+)
+var block_walk_set: int = 0
 
 @export_group("Parry")
 @export var parry_window_duration: float = 0.18
@@ -40,6 +92,13 @@ var stagger_timer: float = 0.0
 var parry_timer: float = 0.0
 var parry_cooldown_timer: float = 0.0
 var was_blocking: bool = false
+var shield_blend: float = 0.0
+
+# Cached short clip id -> full clip name map for the player's
+# AnimationPlayer, built the first time a clip has to be resolved.
+var _clip_lookup: Dictionary = {}
+var _applied_idle: String = ""
+var _applied_walk_set: int = -1
 
 
 func _ready() -> void:
@@ -52,8 +111,13 @@ func _ready() -> void:
 	if player != null:
 		model = player.get_node_or_null("Model")
 
+	_apply_block_animations()
+
 
 func _process(delta: float) -> void:
+	_update_shield_blend(delta)
+	_apply_block_animations_if_changed()
+
 	if stagger_timer > 0.0:
 		stagger_timer = maxf(0.0, stagger_timer - delta)
 
@@ -79,7 +143,10 @@ func _process(delta: float) -> void:
 	if was_blocking and not is_rmb and parry_cooldown_timer <= 0.0:
 		parry_timer = parry_window_duration
 		parry_cooldown_timer = parry_window_duration + parry_cooldown
-		_play_oneshot(&"ShieldParryShot")
+
+		if player != null:
+			player.play_oneshot(&"ShieldParryShot")
+
 		print("PARRY WINDOW OPENED")
 
 	# Blocking is ONLY active when RMB is held and Shift is NOT held
@@ -174,11 +241,186 @@ func set_blocking(value: bool) -> void:
 		block_state_changed.emit(value)
 
 
-func _play_oneshot(node_name: StringName) -> void:
+func _update_shield_blend(delta: float) -> void:
+	# Crossfade between normal locomotion (0) and the 8-way
+	# shield locomotion blend space (1). Runs every frame so it
+	# also finishes while staggered (block already released).
 	if animation_tree == null:
 		return
 
-	animation_tree.set("parameters/%s/request" % node_name, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	var target := 1.0 if blocking else 0.0
+
+	if absf(shield_blend - target) < 0.001:
+		if shield_blend != target:
+			shield_blend = target
+			animation_tree.set("parameters/ShieldMode/blend_amount", shield_blend)
+		return
+
+	shield_blend = move_toward(
+		shield_blend,
+		target,
+		delta / maxf(shield_blend_time, 0.001)
+	)
+	animation_tree.set("parameters/ShieldMode/blend_amount", shield_blend)
+
+
+# ==================================================
+# BLOCK ANIMATION SELECTION
+# ==================================================
+# Rewrites the animation referenced by the blend tree nodes so
+# the inspector dropdowns pick the block pose and the walk set.
+# Applied on ready and again whenever a dropdown changes, which
+# also makes it possible to preview changes while playing.
+
+func _apply_block_animations_if_changed() -> void:
+	if (
+		block_idle_animation == _applied_idle
+		and block_walk_set == _applied_walk_set
+	):
+		return
+
+	_apply_block_animations()
+
+
+func _apply_block_animations() -> void:
+	if animation_tree == null:
+		return
+
+	var blend_tree := animation_tree.tree_root as AnimationNodeBlendTree
+	if blend_tree == null:
+		return
+
+	_applied_idle = block_idle_animation
+	_applied_walk_set = block_walk_set
+
+	var idle_clip := _resolve_clip(block_idle_animation)
+
+	if idle_clip == &"":
+		push_warning(
+			"PlayerDefense: block idle animation '%s' not found in the AnimationPlayer"
+			% block_idle_animation
+		)
+	else:
+		# Upper-body block pose (Sword_Idle blend).
+		var upper_body := blend_tree.get_node(&"SwordIdleAnim") as AnimationNodeAnimation
+		if upper_body != null:
+			upper_body.animation = idle_clip
+
+	var shield_space := blend_tree.get_node(&"ShieldLocomotion") as AnimationNodeBlendSpace2D
+	if shield_space == null:
+		return
+
+	var walk_base: int = BLOCK_WALK_BASES[
+		clampi(block_walk_set, 0, BLOCK_WALK_BASES.size() - 1)
+	]
+
+	for i in shield_space.get_blend_point_count():
+		var pos: Vector2 = shield_space.get_blend_point_position(i)
+		var clip: StringName
+
+		if pos.length_squared() < 0.0001:
+			# Center point: standing still while blocking. An
+			# unresolved idle already warned above.
+			clip = idle_clip
+		else:
+			var walk_id := _walk_clip_id(pos, walk_base)
+			clip = _resolve_clip(walk_id)
+
+			if clip == &"":
+				push_warning(
+					"PlayerDefense: walk clip '%s' not found in the AnimationPlayer"
+					% _walk_clip_id(pos, walk_base)
+				)
+				continue
+
+		if clip == &"":
+			continue
+
+		var point := shield_space.get_blend_point_node(i) as AnimationNodeAnimation
+		if point != null:
+			point.animation = clip
+
+
+func _walk_clip_id(pos: Vector2, walk_base: int) -> String:
+	var direction := pos.normalized()
+	var best := 0
+	var best_dot := -2.0
+
+	for i in BLOCK_WALK_DIRS.size():
+		var d := direction.dot(BLOCK_WALK_DIRS[i])
+		if d > best_dot:
+			best_dot = d
+			best = i
+
+	var anim_id: int
+	if best < 4 or walk_base == BLOCK_WALK_LIGHT_BASE:
+		anim_id = walk_base + best
+	else:
+		# The medium/heavy sets only have straight directions,
+		# so their diagonals come from the light set.
+		anim_id = BLOCK_WALK_DIAGONAL_BASE + (best - 4)
+
+	return "a00_%04d" % anim_id
+
+
+func _resolve_clip(clip_id: String) -> StringName:
+	var trimmed := clip_id.strip_edges()
+	if trimmed.is_empty():
+		return &""
+
+	if _clip_lookup.is_empty():
+		_build_clip_lookup()
+
+	if _clip_lookup.has(trimmed):
+		return _clip_lookup[trimmed]
+
+	# Tolerate dropdown labels such as "a00_0001 Blocking with shield".
+	var first_word := trimmed.split(" ")[0]
+	if _clip_lookup.has(first_word):
+		return _clip_lookup[first_word]
+
+	var player_anim := _get_animation_player()
+	if player_anim != null and player_anim.has_animation(trimmed):
+		return StringName(trimmed)
+
+	return &""
+
+
+func _build_clip_lookup() -> void:
+	_clip_lookup.clear()
+
+	var player_anim := _get_animation_player()
+	if player_anim == null:
+		return
+
+	for full_name in player_anim.get_animation_list():
+		var full := String(full_name)
+		var short := full.get_file()        # drops the library folder
+		var parts := short.split("|")       # "DS1|c0000|a00_0001"
+		# Key on the bare id so a descriptive name such as
+		# "a00_0200 Walk forward" still matches the ids that
+		# _walk_clip_id produces.
+		var short_id := parts[parts.size() - 1].split(" ")[0]
+
+		if not _clip_lookup.has(short_id):
+			_clip_lookup[short_id] = full
+
+
+func _get_animation_player() -> AnimationPlayer:
+	if animation_tree != null:
+		var anim_path: NodePath = animation_tree.anim_player
+
+		if not anim_path.is_empty():
+			var found := animation_tree.get_node_or_null(anim_path) as AnimationPlayer
+			if found != null:
+				return found
+
+	if player != null:
+		return player.get_node_or_null(
+			"Model/UAL1_Standard/AnimationPlayer"
+		) as AnimationPlayer
+
+	return null
 
 
 func _is_source_in_front(source: Node3D) -> bool:

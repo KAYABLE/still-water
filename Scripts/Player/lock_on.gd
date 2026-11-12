@@ -30,7 +30,7 @@ func _physics_process(_delta: float) -> void:
 	if current_target == null:
 		return
 
-	if not _is_valid_target(current_target):
+	if not is_valid_target(current_target):
 		_clear_lock()
 		return
 
@@ -76,7 +76,7 @@ func _acquire_target() -> Node3D:
 
 		var enemy := node as Node3D
 
-		if not _is_valid_target(enemy):
+		if not is_valid_target(enemy):
 			continue
 
 		var to_enemy := enemy.global_position - origin
@@ -98,7 +98,7 @@ func _acquire_target() -> Node3D:
 # VALIDATION
 # ==================================================
 
-func _is_valid_target(target: Node3D) -> bool:
+func is_valid_target(target: Node3D) -> bool:
 	if target == null or not is_instance_valid(target):
 		return false
 

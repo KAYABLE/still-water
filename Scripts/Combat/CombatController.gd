@@ -103,11 +103,8 @@ func attack(
 
 	print(attack_name, " ATTACK START")
 
-	if animation_tree:
-		animation_tree.set(
-			"parameters/%s/request" % animation_node,
-			AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
-		)
+	# One shared helper on the player fires every OneShot request.
+	get_parent().play_oneshot(animation_node)
 
 	# Windup (committed)
 	await get_tree().create_timer(windup).timeout
