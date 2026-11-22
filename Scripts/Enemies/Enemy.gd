@@ -2,6 +2,11 @@ extends CharacterBody3D
 
 enum State { IDLE, CHASE, ATTACK, RETURN }
 
+# Emitted on every health change so world-space UI (the health bar
+# above the enemy's head) can follow along without this script
+# knowing anything about it.
+signal health_changed(current: float, maximum: float)
+
 @export var max_health: float = 100.0
 
 @export_group("Detection")
@@ -47,6 +52,7 @@ var navigation_agent: NavigationAgent3D
 
 func _ready() -> void:
 	health = max_health
+	health_changed.emit(health, max_health)
 	add_to_group("enemies")
 	home_position = global_position
 
@@ -271,16 +277,25 @@ func parry_stun(duration: float) -> void:
 	state = State.CHASE
 	if weapon != null and is_instance_valid(weapon) and weapon.has_method("end_attack"):
 		weapon.end_attack()
+	_fire_oneshot(&"HitReactGuardBreak")
 	print(name, " was PARRIED and stunned for ", duration, "s!")
 
-
 func take_damage(amount: float) -> void:
-	health -= amount
-
+	health = maxf(0.0, health - amount)
+	_fire_oneshot(&"HitReactFront")
+	health_changed.emit(health, max_health)
 	print(name, " took ", amount, " damage. HP: ", health)
 
 	if health <= 0.0:
 		die()
+
+
+func _fire_oneshot(node_name: StringName) -> void:
+	if animation_tree:
+		animation_tree.set(
+			"parameters/%s/request" % node_name,
+			AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE,
+		)
 
 
 func die() -> void:

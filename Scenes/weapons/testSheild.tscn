@@ -17,20 +17,17 @@ size = Vector3(0.49586183, 0.79437256, 0.06)
 script = ExtResource("1_shield")
 
 [node name="Mesh" type="MeshInstance3D" parent="." unique_id=912837465]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.63638973)
 mesh = SubResource("BoxMesh_shield")
 surface_material_override/0 = SubResource("StandardMaterial3D_shield")
 
 [node name="Blockbox" type="Area3D" parent="." unique_id=912837466]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.63638973)
 collision_layer = 0
 collision_mask = 0
 monitoring = false
 monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Blockbox" unique_id=912837467]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0026916265, 0.0011291504, 0)
 shape = SubResource("BoxShape3D_shield")
 
 [node name="BlockVfx" type="Marker3D" parent="." unique_id=912837468]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.63638973)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.035021305)

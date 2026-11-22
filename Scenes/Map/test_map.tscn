@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://mik4iawbni65" path="res://Scenes/Player/player.tscn" id="1_eirog"]
 [ext_resource type="PackedScene" uid="uid://ch6bo1g1pvgcw" path="res://Scenes/UI/HUD.tscn" id="2_dg36r"]
 [ext_resource type="PackedScene" uid="uid://djuit0uw86pve" path="res://Scenes/Enemies/Dummy.tscn" id="2_xcwpo"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/InventoryMenu.tscn" id="3_invmenu"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_57qmd"]
 
@@ -34,3 +35,5 @@ environment = SubResource("Environment_g4v7s")
 
 [node name="Dummy" parent="." unique_id=1794237525 instance=ExtResource("2_xcwpo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8964334, 1.1489189, -6.308837)
+
+[node name="InventoryMenu" parent="." instance=ExtResource("3_invmenu")]

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://te03yxva333v" path="res://Scripts/Weapons/Shield.gd" id="1_roundshield"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_round_disc"]
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_round_disc"]
+albedo_color = Color(0.44, 0.26, 0.17, 1)
+metallic = 0.4
+roughness = 0.55
+
+[sub_resource type="SphereMesh" id="SphereMesh_round_boss"]
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_round_boss"]
+albedo_color = Color(0.74, 0.6, 0.32, 1)
+metallic = 0.9
+roughness = 0.3
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_round"]
+size = Vector3(0.68, 0.68, 0.1)
+
+[node name="TestRoundShield" type="Node3D" unique_id=1014827371]
+script = ExtResource("1_roundshield")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1014827372]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("CylinderMesh_round_disc")
+surface_material_override/0 = SubResource("StandardMaterial3D_round_disc")
+
+[node name="Boss" type="MeshInstance3D" parent="." unique_id=1014827373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.055)
+mesh = SubResource("SphereMesh_round_boss")
+surface_material_override/0 = SubResource("StandardMaterial3D_round_boss")
+
+[node name="Blockbox" type="Area3D" parent="." unique_id=1014827374]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Blockbox" unique_id=1014827375]
+shape = SubResource("BoxShape3D_round")
+
+[node name="BlockVfx" type="Marker3D" parent="." unique_id=1014827376]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.035)

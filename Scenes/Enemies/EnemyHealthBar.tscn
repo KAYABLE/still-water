@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://Shaders/enemy_health_bar.gdshader" id="1_shader"]
+[ext_resource type="Script" path="res://Scripts/Enemies/enemy_health_bar.gd" id="2_script"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_bar"]
+size = Vector2(1, 0.08)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bar"]
+shader = ExtResource("1_shader")
+
+[node name="EnemyHealthBar" type="Node3D" unique_id=1014827401]
+script = ExtResource("2_script")
+
+[node name="Bar" type="MeshInstance3D" parent="." unique_id=1014827402]
+cast_shadow = 0
+material_override = SubResource("ShaderMaterial_bar")
+mesh = SubResource("QuadMesh_bar")

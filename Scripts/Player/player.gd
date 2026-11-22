@@ -244,14 +244,8 @@ func _update_action(delta: float, input_dir: Vector2) -> bool:
 		velocity.z = action_direction.z * action_speed
 		return true
 
-	# Timer finished. If the pose is still playing, hold still briefly
-	# instead of standing up under a rolling clip.
-	overrun_timer += delta
-	if overrun_timer < ACTION_POSE_WAIT_LIMIT and _oneshot_active(_oneshot_name(current_action)):
-		velocity.x = 0.0
-		velocity.z = 0.0
-		return true
-
+	# Timer finished. Return to idle immediately instead of waiting
+	# for the pose to run out.
 	_end_action()
 	return false
 
@@ -285,8 +279,24 @@ func _physics_process(delta: float) -> void:
 	var acting := _update_action(delta, input_dir)
 	_update_facing(direction, is_blocking, delta)
 
-	if acting:
-		move_and_slide()
+	# Lock WASD movement during any animation that should not be interrupted:
+	# hit stagger, parry, attack (light/heavy oneshots), item swap, or active dodge (roll/backstep).
+	var movement_locked := false
+	if player_defense != null:
+		movement_locked = bool(player_defense.is_staggered()) or bool(player_defense.is_parrying())
+	if animation_tree != null and not movement_locked:
+		movement_locked = bool(animation_tree.get("parameters/Sword_Attack/active")) or \
+			bool(animation_tree.get("parameters/HeavySwordAttack/active")) or \
+			bool(animation_tree.get("parameters/SwapShot/active"))
+
+	if movement_locked or acting:
+		if acting:
+			# Dodge still controls its own movement.
+			move_and_slide()
+		else:
+			velocity.x = 0.0
+			velocity.z = 0.0
+			move_and_slide()
 		return
 
 	_update_movement(input_dir, direction, is_blocking, delta)
@@ -340,16 +350,18 @@ func _update_facing(direction: Vector3, is_blocking: bool, delta: float) -> void
 	elif current_action == ACTION_ROLL:
 		target_angle = atan2(-action_direction.x, -action_direction.z)
 	elif is_blocking:
-		if direction.length() > 0.01:
-			# Walking with shield: turn toward the pressed direction so
-			# back / side / forward all actually move that way.
-			target_angle = atan2(-direction.x, -direction.z)
-		elif _has_valid_lock_target():
-			# Idle with shield + locked: keep facing the target.
+		if _has_valid_lock_target():
+			# Locked + blocking: keep facing the target so the upper
+			# body stays aimed at the enemy while the legs strafe
+			# all 8 directions through ShieldLocomotion.
 			var to_target := lock_target.global_position - global_position
 			to_target.y = 0.0
 			if to_target.length_squared() > 0.0001:
 				target_angle = atan2(-to_target.x, -to_target.z)
+		elif direction.length() > 0.01:
+			# Free blocking: turn toward the pressed direction so
+			# back / side / forward all actually move that way.
+			target_angle = atan2(-direction.x, -direction.z)
 	elif _has_valid_lock_target() and direction.length() <= 0.01:
 		# Locked, not blocking, idle: face the target.
 		var to_target := lock_target.global_position - global_position

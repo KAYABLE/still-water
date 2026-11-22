@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/inventory_menu.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="sb_frame"]
+bg_color = Color(0.07, 0.07, 0.09, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.28, 0.26, 0.22, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="ButtonGroup" id="bg_tabs"]
+
+[node name="InventoryMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0, 0, 0, 0.6)
+
+[node name="Frame" type="PanelContainer" parent="Root"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -480.0
+offset_top = -290.0
+offset_right = 480.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("sb_frame")
+
+[node name="Margin" type="MarginContainer" parent="Root/Frame"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Root/Frame/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Tabs" type="HBoxContainer" parent="Root/Frame/Margin/VBox"]
+theme_override_constants/separation = 8
+
+[node name="TabWeapons" type="Button" parent="Root/Frame/Margin/VBox/Tabs"]
+button_group = SubResource("bg_tabs")
+toggle_mode = true
+pressed = true
+text = "Weapons"
+
+[node name="TabShields" type="Button" parent="Root/Frame/Margin/VBox/Tabs"]
+button_group = SubResource("bg_tabs")
+toggle_mode = true
+text = "Shields"
+
+[node name="TabSpells" type="Button" parent="Root/Frame/Margin/VBox/Tabs"]
+button_group = SubResource("bg_tabs")
+toggle_mode = true
+text = "Spells"
+
+[node name="TabConsumables" type="Button" parent="Root/Frame/Margin/VBox/Tabs"]
+button_group = SubResource("bg_tabs")
+toggle_mode = true
+text = "Consumables"
+
+[node name="Body" type="HBoxContainer" parent="Root/Frame/Margin/VBox"]
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Frame/Margin/VBox/Body"]
+custom_minimum_size = Vector2(540, 0)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Grid" type="GridContainer" parent="Root/Frame/Margin/VBox/Body/Scroll"]
+size_flags_horizontal = 3
+columns = 5
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="Detail" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Body"]
+custom_minimum_size = Vector2(330, 0)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="DetailIcon" type="TextureRect" parent="Root/Frame/Margin/VBox/Body/Detail"]
+custom_minimum_size = Vector2(120, 120)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DetailName" type="Label" parent="Root/Frame/Margin/VBox/Body/Detail"]
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 1
+
+[node name="DetailDesc" type="Label" parent="Root/Frame/Margin/VBox/Body/Detail"]
+size_flags_vertical = 3
+mouse_filter = 2
+text = ""
+autowrap_mode = 3
+
+[node name="DetailStats" type="Label" parent="Root/Frame/Margin/VBox/Body/Detail"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.78, 0.78, 0.72, 1)
+text = ""
+autowrap_mode = 3
+
+[node name="EquipButton" type="Button" parent="Root/Frame/Margin/VBox/Body/Detail"]
+disabled = true
+text = "Equip"
+
+[node name="Hint" type="Label" parent="Root/Frame/Margin/VBox"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_font_sizes/font_size = 13
+text = "Tab - close      LMB - select      Equip moves the item into its quick slot"
+horizontal_alignment = 1

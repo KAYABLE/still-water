@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShieldData" format=3 uid="uid://tvbkhmoihjxp"]
+
+[ext_resource type="Texture2D" uid="uid://cswpcsbpkerww" path="res://Items/Resources/Shields/icons/test_sheild.png" id="1_0sjni"]
+[ext_resource type="Script" uid="uid://dr4wca4wibupx" path="res://Items/Resources/Shields/shield_data.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://v5huwjj5ykco" path="res://Scenes/weapons/testSheild.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_script")
+stability = 100.0
+mesh_scene = ExtResource("3_scene")
+id = &"test_shield"
+display_name = "Test Shield 1x"
+description = "A simple shield."
+icon = ExtResource("1_0sjni")

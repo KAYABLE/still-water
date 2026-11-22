@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/item_cell.gd" id="1_cell"]
+
+[sub_resource type="StyleBoxFlat" id="sb_cell"]
+bg_color = Color(0.13, 0.13, 0.15, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.3, 0.34, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="ItemCell" type="PanelContainer"]
+custom_minimum_size = Vector2(96, 136)
+mouse_filter = 0
+theme_override_styles/panel = SubResource("sb_cell")
+script = ExtResource("1_cell")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Icon" type="TextureRect" parent="VBox"]
+custom_minimum_size = Vector2(94, 94)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="VBox"]
+mouse_filter = 2
+theme_override_font_sizes/font_size = 11
+text = ""
+horizontal_alignment = 1
+clip_text = true
+
+[node name="CountLabel" type="Label" parent="VBox"]
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+text = ""
+horizontal_alignment = 1

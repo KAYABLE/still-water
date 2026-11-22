@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ShieldData" format=3 uid="uid://c75r2415n4j2v"]
+
+[ext_resource type="Texture2D" uid="uid://dqe0jwou58hau" path="res://Items/Resources/Shields/icons/test_round_shield.png" id="1_icon"]
+[ext_resource type="Script" uid="uid://dr4wca4wibupx" path="res://Items/Resources/Shields/shield_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Scenes/weapons/Test_RoundShield.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_script")
+stability = 70.0
+physical_block = 0.7
+mesh_scene = ExtResource("3_scene")
+id = &"test_round_shield"
+display_name = "Test Round Shield"
+description = "A round shield with an iron boss."
+icon = ExtResource("1_icon")

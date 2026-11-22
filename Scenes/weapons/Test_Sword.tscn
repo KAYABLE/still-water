@@ -8,7 +8,7 @@ bottom_radius = 0.1
 height = 1.4
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_g4v7s"]
-size = Vector3(0.4276123, 0.24007797, 2.7448502)
+size = Vector3(1.5162048, 0.24007797, 4.2796516)
 
 [node name="TestSword" type="Node3D" unique_id=1453103870]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.66254234)
@@ -26,5 +26,5 @@ monitoring = false
 monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AttackHitbox" unique_id=130669877]
-transform = Transform3D(0.65, 0, 0, 0, 0.9, 0, 0, 0, 0.35, 0.005, 0, -0.32879162)
+transform = Transform3D(0.65, 0, 0, 0, 0.9, 0, 0, 0, 0.35, 0.03311813, 0, -0.060201406)
 shape = SubResource("BoxShape3D_g4v7s")

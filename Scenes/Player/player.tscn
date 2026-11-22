@@ -6,9 +6,21 @@
 [ext_resource type="Script" uid="uid://kqtfg1mdmyi6" path="res://Scripts/Player/player_health.gd" id="5_dd0ac"]
 [ext_resource type="PackedScene" uid="uid://b8qe1tpne6flp" path="res://Scenes/Player/animation/y_bot.tscn" id="5_ybot"]
 [ext_resource type="Script" uid="uid://bd6tkilrvt8no" path="res://Scripts/Player/player_stamina.gd" id="6_0u5uq"]
+[ext_resource type="Script" uid="uid://c8xa0nmttjl4n" path="res://Items/Resources/Base/equipment_data.gd" id="7_hnuln"]
 [ext_resource type="Script" uid="uid://b1e1gfljg1g3v" path="res://Scripts/Combat/Hurtbox.gd" id="7_hurtbox"]
 [ext_resource type="Script" uid="uid://b4v0l70vkhcgx" path="res://Scripts/Player/lock_on.gd" id="8_lockon"]
-[ext_resource type="Script" uid="uid://cpkpofkwo4vbf" path="res://Scripts/Player/player_defense.gd" id="9_defense"]
+[ext_resource type="Script" uid="uid://cfbka2u7xio10" path="res://Items/Resources/Spells/spell_data.gd" id="10_aqm4k"]
+[ext_resource type="Script" uid="uid://di0tcu0enyvem" path="res://Items/Controllers/equipment_controller.gd" id="10_equip"]
+[ext_resource type="Script" uid="uid://c5r6kbdh3s34q" path="res://Items/Controllers/equipment_visual_controller.gd" id="11_visual"]
+[ext_resource type="Script" uid="uid://b0qlbsb6r6xe8" path="res://Items/Resources/Consumables/consumable_data.gd" id="12_rcvs5"]
+[ext_resource type="Resource" uid="uid://borlkd64jf6ts" path="res://Items/Resources/Weapons/test_sword.tres" id="12_sword"]
+[ext_resource type="Resource" uid="uid://tvbkhmoihjxp" path="res://Items/Resources/Shields/test_shield.tres" id="13_shield"]
+[ext_resource type="Resource" path="res://Items/Resources/Spells/test_spell.tres" id="14_spell"]
+[ext_resource type="Resource" path="res://Items/Resources/Consumables/test_flask.tres" id="15_flask"]
+[ext_resource type="Resource" uid="uid://ctto2fu6sodvo" path="res://Items/Resources/Weapons/test_axe.tres" id="16_axe"]
+[ext_resource type="Resource" uid="uid://c75r2415n4j2v" path="res://Items/Resources/Shields/test_round_shield.tres" id="17_rshield"]
+[ext_resource type="Script" uid="uid://cpkpofkwo4vbf" path="res://Scripts/Player/player_defense.gd" id="18_hnuln"]
+[ext_resource type="Script" uid="uid://ddpdfe0mpsrp3" path="res://Scripts/Inventory/inventory.gd" id="19_inv"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g4v7s"]
 radius = 0.49658203
@@ -51,7 +63,17 @@ far = 4011.65
 
 [node name="CombatController" type="Node" parent="." unique_id=1095497271]
 script = ExtResource("4_mtuoh")
-weapon_path = NodePath("../Model/UAL1_Standard/Armature/GeneralSkeleton/RightHandAttachment/TestSword")
+defense_path = NodePath("")
+
+[node name="EquipmentController" type="Node" parent="." unique_id=823384993]
+script = ExtResource("10_equip")
+right_slots = Array[ExtResource("7_hnuln")]([ExtResource("12_sword"), ExtResource("16_axe")])
+left_slots = Array[ExtResource("7_hnuln")]([ExtResource("13_shield"), ExtResource("17_rshield")])
+spell_slots = Array[ExtResource("10_aqm4k")]([ExtResource("14_spell")])
+consumable_slots = Array[ExtResource("12_rcvs5")]([ExtResource("15_flask")])
+
+[node name="EquipmentVisualController" type="Node" parent="." unique_id=1366047729]
+script = ExtResource("11_visual")
 
 [node name="PlayerHealth" type="Node" parent="." unique_id=1047716904]
 script = ExtResource("5_dd0ac")
@@ -59,9 +81,16 @@ script = ExtResource("5_dd0ac")
 [node name="PlayerStamina" type="Node" parent="." unique_id=1531122880]
 script = ExtResource("6_0u5uq")
 
+[node name="Inventory" type="Node" parent="." unique_id=303505773]
+script = ExtResource("19_inv")
+starting_items = [ExtResource("12_sword"), ExtResource("16_axe"), ExtResource("13_shield"), ExtResource("17_rshield"), ExtResource("15_flask"), ExtResource("14_spell")]
+
 [node name="LockOn" type="Node" parent="." unique_id=1868712471]
 script = ExtResource("8_lockon")
 target_height_offset = 0.5
 
-[node name="PlayerDefense" type="Node" parent="." unique_id=1868712472]
-script = ExtResource("9_defense")
+[node name="LockOnCamera" type="Camera3D" parent="." unique_id=959681516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -4.5)
+
+[node name="PlayerDefense" type="Node" parent="." unique_id=546146234]
+script = ExtResource("18_hnuln")

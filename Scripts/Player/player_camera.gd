@@ -12,6 +12,12 @@ extends Node3D
 @export var lock_camera_distance: float = 4.5
 @export var lock_height_lerp_speed: float = 10.0
 
+## Editable stand-in for the lock-on framing: move/preview this camera
+## in the player scene to design the shot. Its position (in player
+## space) sets pivot height + arm distance while locked; its transform
+## never renders (current = false).
+@export var lock_camera_path: NodePath = ^"../LockOnCamera"
+
 @onready var spring_arm: SpringArm3D = $SpringArm3D
 
 var yaw: float = 0.0
@@ -28,7 +34,27 @@ func _ready() -> void:
 	_base_spring_length = spring_arm.spring_length
 	yaw = rotation.y
 	pitch = spring_arm.rotation.x
+	_apply_editable_lock_camera()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Pulls the lock-on framing off the LockOnCamera node so the shot can
+## be edited visually in the editor instead of nudging the exports.
+## Y becomes the pivot height, the horizontal offset from the pivot
+## becomes the spring-arm length. Falls back to the exported values
+## when the node is missing or parked at a degenerate spot.
+func _apply_editable_lock_camera() -> void:
+	var lock_cam := get_node_or_null(lock_camera_path) as Node3D
+	if lock_cam == null:
+		return
+
+	var local := lock_cam.position - Vector3(_base_position.x, 0.0, _base_position.z)
+	if local.y > 0.2:
+		lock_pivot_height = local.y
+
+	var flat := Vector2(local.x, local.z).length()
+	if flat > 0.5:
+		lock_camera_distance = flat
 
 
 func _input(event: InputEvent) -> void:

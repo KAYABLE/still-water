@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://b1e1gfljg1g3v" path="res://Scripts/Combat/Hurtbox.gd" id="2_hurtbox"]
 [ext_resource type="Script" uid="uid://cfr0m0ri6rii3" path="res://Scripts/Enemies/DetectionArea.gd" id="4_detect"]
 [ext_resource type="PackedScene" uid="uid://be7phnqudwpgt" path="res://Scenes/Enemies/animation/y_bot_enemy.tscn" id="5_enemy_anim"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemies/EnemyHealthBar.tscn" id="6_bar"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yf5fn"]
 
@@ -40,3 +41,6 @@ script = ExtResource("4_detect")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="DetectionArea" unique_id=368442430]
 shape = SubResource("SphereShape3D_detect")
+
+[node name="HealthBar" parent="." instance=ExtResource("6_bar") unique_id=1014827403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)

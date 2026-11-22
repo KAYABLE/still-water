@@ -36,6 +36,7 @@ signal guard_broken
 @export var health_path: NodePath = ^"../PlayerHealth"
 @export var stamina_path: NodePath = ^"../PlayerStamina"
 @export var shield_path: NodePath = ^"../Model/UAL1_Standard/Armature/GeneralSkeleton/LeftHandAttachment/TestSheild"
+@export var equipment_visual_path: NodePath = ^"../EquipmentVisualController"
 @export var animation_tree_path: NodePath = ^"../Model/UAL1_Standard/AnimationTree"
 
 @export var block_action: StringName = &"leftAttack"
@@ -88,10 +89,10 @@ var shield: Node
 var animation_tree: AnimationTree
 
 var blocking: bool = false
+var parrying: bool = false
 var stagger_timer: float = 0.0
 var parry_timer: float = 0.0
 var parry_cooldown_timer: float = 0.0
-var was_blocking: bool = false
 var shield_blend: float = 0.0
 
 # Cached short clip id -> full clip name map for the player's
@@ -128,34 +129,44 @@ func _process(delta: float) -> void:
 
 	if parry_timer > 0.0:
 		parry_timer = maxf(0.0, parry_timer - delta)
+		if parry_timer <= 0.0:
+			parrying = false
+			# Release the shield after a parry so it doesn't stay active.
+			set_blocking(false)
+			shield_blend = 0.0
+			if animation_tree:
+				animation_tree.set("parameters/ShieldMode/blend_amount", 0.0)
 
 	if parry_cooldown_timer > 0.0:
 		parry_cooldown_timer = maxf(0.0, parry_cooldown_timer - delta)
 
 	var is_shift: bool = Input.is_key_pressed(KEY_SHIFT)
 	var is_rmb: bool = Input.is_action_pressed(block_action)
+	var rmb_just_pressed: bool = Input.is_action_just_pressed(block_action)
 
 	var has_stamina: bool = (
 		stamina == null or float(stamina.get("stamina")) > 0.0
 	)
 
-	# Parry: release RMB while blocking was active (timed deflect).
-	if was_blocking and not is_rmb and parry_cooldown_timer <= 0.0:
+	# Parry: Shift + RMB press fires the parry oneshot animation.
+	if rmb_just_pressed and is_shift and parry_cooldown_timer <= 0.0 and not parrying:
+		parrying = true
 		parry_timer = parry_window_duration
 		parry_cooldown_timer = parry_window_duration + parry_cooldown
 
 		if player != null:
 			player.play_oneshot(&"ShieldParryShot")
 
-		print("PARRY WINDOW OPENED")
+		print("PARRY")
 
-	# Blocking is ONLY active when RMB is held and Shift is NOT held
-	if is_rmb and not is_shift and has_stamina and parry_timer <= 0.0:
+	# Blocking is ONLY active when RMB is held and Shift is NOT held.
+	# While parrying, do not re-engage block so the parry animation isn't cut.
+	# Parry cooldown gates parrying, not blocking — you can raise your shield
+	# right after a parry.
+	if is_rmb and not is_shift and has_stamina and parry_timer <= 0.0 and not parrying:
 		set_blocking(true)
-	elif blocking:
+	elif blocking and not parrying:
 		set_blocking(false)
-
-	was_blocking = blocking
 
 
 # ==================================================
@@ -164,6 +175,10 @@ func _process(delta: float) -> void:
 
 func is_blocking() -> bool:
 	return blocking
+
+
+func is_parrying() -> bool:
+	return parrying
 
 
 func is_staggered() -> bool:
@@ -177,7 +192,12 @@ func get_block_speed_multiplier() -> float:
 func receive_hit(amount: float, source: Node = null) -> void:
 	if parry_timer > 0.0:
 		if source != null and is_instance_valid(source) and _is_source_in_front(source):
+			# End the whole parry, not just the window: _process only clears
+			# `parrying` while parry_timer > 0, so zeroing the timer here would
+			# leave parrying stuck true and lock WASD forever (player.gd reads
+			# is_parrying() to gate movement).
 			parry_timer = 0.0
+			parrying = false
 			var attacker := _get_attacker_from_source(source)
 			if attacker != null and attacker.has_method("parry_stun"):
 				attacker.parry_stun(1.0)
@@ -187,16 +207,16 @@ func receive_hit(amount: float, source: Node = null) -> void:
 			return
 
 	if not blocking:
-		_take_full_damage(amount)
+		_take_full_damage(amount, source)
 		return
 
 	if source == null or not is_instance_valid(source):
 		# Unknown origin: cannot confirm the hit is in front of the shield.
-		_take_full_damage(amount)
+		_take_full_damage(amount, source)
 		return
 
 	if not _is_source_in_front(source):
-		_take_full_damage(amount)
+		_take_full_damage(amount, source)
 		return
 
 	var cost: float = amount * stamina_cost_per_damage
@@ -206,6 +226,9 @@ func receive_hit(amount: float, source: Node = null) -> void:
 	if stamina == null or not bool(stamina.call("spend", cost)):
 		_guard_break(amount)
 		return
+
+	# Shield pushed back: play the block-hit reaction when stamina is reduced.
+	_play_hit_reaction(amount, source, true)
 
 	blocked.emit(amount)
 
@@ -225,14 +248,71 @@ func _get_attacker_from_source(source: Node3D) -> Node:
 # INTERNAL
 # ==================================================
 
+## Plays a hit-reaction one-shot based on damage type and direction.
+## - blocking=true  : shield push-back (a00_0146)
+## - blocking=false : full-damage reaction (a00_2003 family, directional)
+func _play_hit_reaction(amount: float, source: Node = null, blocking: bool = false) -> void:
+	if player == null:
+		return
+
+	if blocking:
+		# Shield pushed back by the hit.
+		player.play_oneshot(&"HitReactBlock")
+		return
+
+	# Full-damage hit: pick direction based on where the hit came from.
+	var hit_clip: StringName = &"HitReact"
+
+	if source != null and is_instance_valid(source) and model != null:
+		var source_3d := source as Node3D
+		if source_3d != null:
+			var to_source: Vector3 = source_3d.global_position - player.global_position
+			to_source.y = 0.0
+
+			if to_source.length_squared() > 0.0001:
+				var forward := -model.global_basis.z
+				forward.y = 0.0
+				if forward.length_squared() > 0.0001:
+					forward = forward.normalized()
+					var to_src = to_source.normalized()
+					var dot := forward.dot(to_src)
+					var side := forward.cross(to_src).y
+
+					if dot > 0.7:
+						# Hit from front.
+						hit_clip = &"HitReactFront"
+					elif dot < -0.7:
+						# Hit from behind.
+						hit_clip = &"HitReactBack"
+					elif side > 0.0:
+						# Hit from left.
+						hit_clip = &"HitReactLeft"
+					else:
+						# Hit from right.
+						hit_clip = &"HitReactRight"
+
+	player.play_oneshot(hit_clip)
+
+# The shield is whatever EquipmentVisualController currently holds in
+# the left hand; fall back to a statically placed shield if present.
+func _resolve_shield() -> Node:
+	var visual := get_node_or_null(equipment_visual_path)
+	if visual != null and visual.has_method("get_current_left_mesh"):
+		var mesh: Node = visual.get_current_left_mesh()
+		if mesh != null:
+			return mesh
+	return shield
+
+
 func set_blocking(value: bool) -> void:
 	if blocking == value:
 		return
 
 	blocking = value
 
-	if shield != null and shield.has_method("set_blocking"):
-		shield.call("set_blocking", value)
+	var active_shield := _resolve_shield()
+	if active_shield != null and active_shield.has_method("set_blocking"):
+		active_shield.call("set_blocking", value)
 
 	if animation_tree:
 		animation_tree.set("parameters/Sword_Idle/blend_amount", 1.0 if value else 0.0)
@@ -271,6 +351,13 @@ func _update_shield_blend(delta: float) -> void:
 # the inspector dropdowns pick the block pose and the walk set.
 # Applied on ready and again whenever a dropdown changes, which
 # also makes it possible to preview changes while playing.
+
+## Public entry point for the equipment system: re-applies the block pose
+## and shield walk clips after the player's blend tree was swapped to a
+## different weapon animation set.
+func refresh_block_animations() -> void:
+	_apply_block_animations()
+
 
 func _apply_block_animations_if_changed() -> void:
 	if (
@@ -445,7 +532,10 @@ func _is_source_in_front(source: Node3D) -> bool:
 	return forward.normalized().dot(to_source.normalized()) >= threshold
 
 
-func _take_full_damage(amount: float) -> void:
+func _take_full_damage(amount: float, source: Node = null) -> void:
+	# Play the full-damage hit reaction (a00_2003 family) based on hit direction.
+	_play_hit_reaction(amount, source, false)
+
 	if health != null and health.has_method("take_damage"):
 		health.call("take_damage", amount)
 
@@ -459,4 +549,9 @@ func _guard_break(amount: float) -> void:
 	stagger_timer = guard_break_stagger_time
 
 	guard_broken.emit()
+
+	# Guard-break hit reaction (heavier stumble).
+	if player != null:
+		player.play_oneshot(&"HitReactGuardBreak")
+
 	_take_full_damage(amount)

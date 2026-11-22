@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bwabh6moswlwi" path="res://Scripts/UI/hud.gd" id="1_omqfp"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/LockOnReticle.tscn" id="2_reticle"]
+[ext_resource type="Script" uid="uid://1wuwmqa7mp6c" path="res://Scripts/UI/EquipmentHUD.gd" id="3_xaom8"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
 bg_color = Color(0, 0, 0, 0.57254905)
@@ -31,6 +32,7 @@ corner_radius_bottom_left = 40
 [sub_resource type="SystemFont" id="SystemFont_sd512"]
 font_names = PackedStringArray("SimSun-ExtB")
 font_weight = 999
+subpixel_positioning = 0
 
 [sub_resource type="LabelSettings" id="LabelSettings_entsu"]
 font = SubResource("SystemFont_sd512")
@@ -42,8 +44,6 @@ outline_color = Color(0, 1, 1, 1)
 script = ExtResource("1_omqfp")
 player_health_path = NodePath("../Player/PlayerHealth")
 player_stamina_path = NodePath("../Player/PlayerStamina")
-lock_on_path = NodePath("../Player/LockOn")
-camera_path = NodePath("../Player/CameraPivot/SpringArm3D/Camera3D")
 
 [node name="Root" type="Control" parent="." unique_id=1577660164]
 layout_mode = 3
@@ -129,5 +129,122 @@ offset_bottom = -0.020000458
 text = "99"
 label_settings = SubResource("LabelSettings_entsu")
 
-[node name="LockOnReticle" parent="Root" instance=ExtResource("2_reticle")]
+[node name="LockOnReticle" parent="Root" unique_id=546183922 instance=ExtResource("2_reticle")]
+anchors_preset = 0
 debug_center_on_start = false
+
+[node name="EquipmentHUD" type="Control" parent="Root" unique_id=1891328263]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -258.0
+offset_right = 280.0
+grow_vertical = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(10, -10)
+script = ExtResource("3_xaom8")
+equipment_controller_path = NodePath("../../../Player/EquipmentController")
+
+[node name="TopSlot" type="PanelContainer" parent="Root/EquipmentHUD" unique_id=1930351]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -35.0
+offset_right = 35.0
+offset_bottom = 100.0
+grow_horizontal = 2
+
+[node name="Icon" type="TextureRect" parent="Root/EquipmentHUD/TopSlot" unique_id=1305559493]
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BottomSlot" type="PanelContainer" parent="Root/EquipmentHUD" unique_id=1564128510]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -35.0
+offset_top = -100.0
+offset_right = 35.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Icon" type="TextureRect" parent="Root/EquipmentHUD/BottomSlot" unique_id=1320521184]
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CountLabel" type="Label" parent="Root/EquipmentHUD/BottomSlot" unique_id=155825459]
+layout_mode = 2
+size_flags_horizontal = 4
+offset_transform_enabled = true
+offset_transform_position = Vector2(46.615, 38.28)
+text = "10"
+
+[node name="LeftSlot" type="PanelContainer" parent="Root/EquipmentHUD" unique_id=300163135]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -50.0
+offset_right = 70.0
+offset_bottom = 50.0
+grow_vertical = 2
+
+[node name="Icon" type="TextureRect" parent="Root/EquipmentHUD/LeftSlot" unique_id=1675178664]
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="LeftSlotName" type="Label" parent="Root/EquipmentHUD" unique_id=1674511207]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 0.0
+offset_top = 52.0
+offset_right = 105.0
+offset_bottom = 75.0
+grow_horizontal = 1
+theme_override_font_sizes/font_size = 12
+text = "test"
+
+[node name="RightSlot" type="PanelContainer" parent="Root/EquipmentHUD" unique_id=300726219]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -50.0
+offset_bottom = 50.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="Icon" type="TextureRect" parent="Root/EquipmentHUD/RightSlot" unique_id=1066766509]
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="RightSlotName" type="Label" parent="Root/EquipmentHUD" unique_id=995025812]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -105.0
+offset_top = 52.0
+offset_right = 0.0
+offset_bottom = 75.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 12
+text = "test"
+horizontal_alignment = 2

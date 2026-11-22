@@ -7,17 +7,21 @@
 [ext_resource type="AnimationLibrary" uid="uid://bc30hmlbfnhfj" path="res://Scenes/Player/animation/Sword And Shield Block.fbx" id="5_w8k6s"]
 [ext_resource type="AnimationLibrary" uid="uid://cp4yekrri23nl" path="res://Scenes/Player/animation/UAL2_Standard.glb" id="5_x3by3"]
 
+
+[ext_resource type="AnimationLibrary" uid="uid://castxln5fdcns" path="res://Scenes/Player/animation/UAL1_Standard_DS1_FixedFingers.glb" id="4_ds1"]
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_f5rgs"]
-animation = &"Jump Backward/mixamo_com"
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0680"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_0bo0o"]
+fadeout_time = 0.1
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_shield_attack"]
 fadein_time = 0.1
 fadeout_time = 0.18
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_heavy_sword"]
-animation = &"UAL2_Standard/Sword_Dash"
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a20_3301"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_heavy_sword"]
 fadein_time = 0.12
@@ -25,14 +29,56 @@ fadeout_time = 0.2
 
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_heavy_sword"]
 
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_hit_react_back"]
+fadein_time = 0.05
+fadeout_time = 0.1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hit_react_back"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_2004"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_hit_react_block"]
+fadein_time = 0.05
+fadeout_time = 0.1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hit_react_block"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0146"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_hit_react_front"]
+fadein_time = 0.05
+fadeout_time = 0.1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hit_react_front"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_2003"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_hit_react_guard_break"]
+fadein_time = 0.05
+fadeout_time = 0.1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hit_react_guard_break"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_2007"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_hit_react_left"]
+fadein_time = 0.05
+fadeout_time = 0.1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hit_react_left"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_2005"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_hit_react_right"]
+fadein_time = 0.05
+fadeout_time = 0.1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hit_react_right"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_2006"
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_w2ni8"]
-animation = &"Idle"
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0000"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_y4gsx"]
-animation = &"Walk"
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0500"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_il7oa"]
-animation = &"Sprint"
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0510"
 
 [sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_f5rgs"]
 min_space = 0.0
@@ -49,15 +95,74 @@ blend_point_2/pos = 8.0
 blend_point_2/name = &"Sprint"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1gyrc"]
-animation = &"Roll"
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0700"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_6vk6r"]
+fadeout_time = 0.1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_shield_attack"]
-animation = &"UAL2_Standard/Shield_OneShot"
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0005"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_shield_idle"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0005"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sh_f"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0200"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sh_b"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0201"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sh_l"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0202"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sh_r"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0203"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sh_fl"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0204"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sh_fr"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0205"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sh_bl"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0206"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sh_br"]
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0207"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_shield"]
+blend_point_0/node = SubResource("AnimationNodeAnimation_shield_idle")
+blend_point_0/pos = Vector2(0, 0)
+blend_point_0/name = &"BlockIdle"
+blend_point_1/node = SubResource("AnimationNodeAnimation_sh_f")
+blend_point_1/pos = Vector2(0, 1)
+blend_point_1/name = &"Fwd"
+blend_point_2/node = SubResource("AnimationNodeAnimation_sh_b")
+blend_point_2/pos = Vector2(0, -1)
+blend_point_2/name = &"Back"
+blend_point_3/node = SubResource("AnimationNodeAnimation_sh_l")
+blend_point_3/pos = Vector2(-1, 0)
+blend_point_3/name = &"Left"
+blend_point_4/node = SubResource("AnimationNodeAnimation_sh_r")
+blend_point_4/pos = Vector2(1, 0)
+blend_point_4/name = &"Right"
+blend_point_5/node = SubResource("AnimationNodeAnimation_sh_fl")
+blend_point_5/pos = Vector2(-0.7, 0.7)
+blend_point_5/name = &"FwdLeft"
+blend_point_6/node = SubResource("AnimationNodeAnimation_sh_fr")
+blend_point_6/pos = Vector2(0.7071, 0.7071)
+blend_point_6/name = &"FwdRight"
+blend_point_7/node = SubResource("AnimationNodeAnimation_sh_bl")
+blend_point_7/pos = Vector2(-0.7071, -0.7071)
+blend_point_7/name = &"BackLeft"
+blend_point_8/node = SubResource("AnimationNodeAnimation_sh_br")
+blend_point_8/pos = Vector2(0.7071, -0.7071)
+blend_point_8/name = &"BackRight"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_shield_mode"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_shield_parry"]
-animation = &"UAL2_Standard/Shield_Dash"
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a91_5100"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_shield_parry"]
 fadein_time = 0.03
@@ -66,10 +171,10 @@ fadeout_time = 0.1
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_shield_parry"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sword_attack"]
-animation = &"Sword_Attack"
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a20_3000"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sword_idle"]
-animation = &"Sword_Idle"
+animation = &"UAL1_Standard_DS1_FixedFingers/DS1|c0000|a00_0001"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_sword_attack"]
 fadein_time = 0.08
@@ -80,43 +185,70 @@ filter_enabled = true
 filters = ["%GeneralSkeleton:Chest", "%GeneralSkeleton:Head", "%GeneralSkeleton:LeftHand", "%GeneralSkeleton:LeftIndexDistal", "%GeneralSkeleton:LeftIndexIntermediate", "%GeneralSkeleton:LeftIndexProximal", "%GeneralSkeleton:LeftLittleDistal", "%GeneralSkeleton:LeftLittleIntermediate", "%GeneralSkeleton:LeftLittleProximal", "%GeneralSkeleton:LeftLowerArm", "%GeneralSkeleton:LeftMiddleDistal", "%GeneralSkeleton:LeftMiddleIntermediate", "%GeneralSkeleton:LeftMiddleProximal", "%GeneralSkeleton:LeftRingDistal", "%GeneralSkeleton:LeftRingIntermediate", "%GeneralSkeleton:LeftRingProximal", "%GeneralSkeleton:LeftShoulder", "%GeneralSkeleton:LeftThumbDistal", "%GeneralSkeleton:LeftThumbMetacarpal", "%GeneralSkeleton:LeftThumbProximal", "%GeneralSkeleton:LeftUpperArm", "%GeneralSkeleton:Neck", "%GeneralSkeleton:RightHand", "%GeneralSkeleton:RightIndexDistal", "%GeneralSkeleton:RightIndexIntermediate", "%GeneralSkeleton:RightIndexProximal", "%GeneralSkeleton:RightLittleDistal", "%GeneralSkeleton:RightLittleIntermediate", "%GeneralSkeleton:RightLittleProximal", "%GeneralSkeleton:RightLowerArm", "%GeneralSkeleton:RightMiddleDistal", "%GeneralSkeleton:RightMiddleIntermediate", "%GeneralSkeleton:RightMiddleProximal", "%GeneralSkeleton:RightRingDistal", "%GeneralSkeleton:RightRingIntermediate", "%GeneralSkeleton:RightRingProximal", "%GeneralSkeleton:RightShoulder", "%GeneralSkeleton:RightThumbDistal", "%GeneralSkeleton:RightThumbMetacarpal", "%GeneralSkeleton:RightThumbProximal", "%GeneralSkeleton:RightUpperArm", "%GeneralSkeleton:Spine", "%GeneralSkeleton:UpperChest"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_w2ni8"]
-graph_offset = Vector2(-205, 146)
-nodes/output/position = Vector2(2280, 140)
+nodes/output/position = Vector2(2180, 180)
 nodes/Locomotion/node = SubResource("AnimationNodeBlendSpace1D_f5rgs")
-nodes/Locomotion/position = Vector2(40, 140)
+nodes/Locomotion/position = Vector2(-660, 180)
+nodes/ShieldLocomotion/node = SubResource("AnimationNodeBlendSpace2D_shield")
+nodes/ShieldLocomotion/position = Vector2(-600, 600)
+nodes/ShieldMode/node = SubResource("AnimationNodeBlend2_shield_mode")
+nodes/ShieldMode/position = Vector2(-340, 160)
 nodes/Roll/node = SubResource("AnimationNodeAnimation_1gyrc")
-nodes/Roll/position = Vector2(40, 340)
+nodes/Roll/position = Vector2(-740, 860)
 nodes/Backstep/node = SubResource("AnimationNodeAnimation_f5rgs")
-nodes/Backstep/position = Vector2(160, 460)
+nodes/Backstep/position = Vector2(-740, 1040)
 nodes/RollShot/node = SubResource("AnimationNodeOneShot_6vk6r")
-nodes/RollShot/position = Vector2(280, 140)
+nodes/RollShot/position = Vector2(-80, 140)
 nodes/BackstepShot/node = SubResource("AnimationNodeOneShot_0bo0o")
-nodes/BackstepShot/position = Vector2(520, 140)
+nodes/BackstepShot/position = Vector2(240, 140)
 nodes/Sword_Idle/node = SubResource("AnimationNodeBlend2_sword_idle")
-nodes/Sword_Idle/position = Vector2(760, 140)
+nodes/Sword_Idle/position = Vector2(580, 140)
 nodes/SwordIdleAnim/node = SubResource("AnimationNodeAnimation_sword_idle")
-nodes/SwordIdleAnim/position = Vector2(480, 460)
+nodes/SwordIdleAnim/position = Vector2(-40, 700)
 nodes/SwordAttackAnim/node = SubResource("AnimationNodeAnimation_sword_attack")
-nodes/SwordAttackAnim/position = Vector2(700, 460)
+nodes/SwordAttackAnim/position = Vector2(-40, 900)
 nodes/Sword_Attack/node = SubResource("AnimationNodeOneShot_sword_attack")
-nodes/Sword_Attack/position = Vector2(1000, 140)
+nodes/Sword_Attack/position = Vector2(900, 140)
 nodes/HeavySwordAnim/node = SubResource("AnimationNodeAnimation_heavy_sword")
-nodes/HeavySwordAnim/position = Vector2(660, 660)
+nodes/HeavySwordAnim/position = Vector2(-40, 1100)
 nodes/HeavySwordTimed/node = SubResource("AnimationNodeTimeScale_heavy_sword")
-nodes/HeavySwordTimed/position = Vector2(940, 460)
+nodes/HeavySwordTimed/position = Vector2(880, 500)
 nodes/HeavySwordAttack/node = SubResource("AnimationNodeOneShot_heavy_sword")
-nodes/HeavySwordAttack/position = Vector2(1240, 140)
+nodes/HeavySwordAttack/position = Vector2(1200, 140)
 nodes/ShieldAttackAnim/node = SubResource("AnimationNodeAnimation_shield_attack")
-nodes/ShieldAttackAnim/position = Vector2(1180, 460)
+nodes/ShieldAttackAnim/position = Vector2(900, 700)
 nodes/HeavyShieldAttack/node = SubResource("AnimationNodeOneShot_shield_attack")
 nodes/HeavyShieldAttack/position = Vector2(1560, 140)
 nodes/ShieldParryAnim/node = SubResource("AnimationNodeAnimation_shield_parry")
-nodes/ShieldParryAnim/position = Vector2(1560, 660)
+nodes/ShieldParryAnim/position = Vector2(920, 900)
 nodes/ShieldParryTimed/node = SubResource("AnimationNodeTimeScale_shield_parry")
-nodes/ShieldParryTimed/position = Vector2(1920, 500)
+nodes/ShieldParryTimed/position = Vector2(1600, 560)
 nodes/ShieldParryShot/node = SubResource("AnimationNodeOneShot_shield_parry")
-nodes/ShieldParryShot/position = Vector2(2060, 140)
-node_connections = [&"output", 0, &"ShieldParryShot", &"RollShot", 0, &"Locomotion", &"RollShot", 1, &"Roll", &"BackstepShot", 0, &"RollShot", &"BackstepShot", 1, &"Backstep", &"Sword_Idle", 0, &"BackstepShot", &"Sword_Idle", 1, &"SwordIdleAnim", &"Sword_Attack", 0, &"Sword_Idle", &"Sword_Attack", 1, &"SwordAttackAnim", &"HeavySwordTimed", 0, &"HeavySwordAnim", &"HeavySwordAttack", 0, &"Sword_Attack", &"HeavySwordAttack", 1, &"HeavySwordTimed", &"HeavyShieldAttack", 0, &"HeavySwordAttack", &"HeavyShieldAttack", 1, &"ShieldAttackAnim", &"ShieldParryTimed", 0, &"ShieldParryAnim", &"ShieldParryShot", 0, &"HeavyShieldAttack", &"ShieldParryShot", 1, &"ShieldParryTimed"]
+nodes/ShieldParryShot/position = Vector2(1920, 140)
+nodes/HitReactBlockAnim/node = SubResource("AnimationNodeAnimation_hit_react_block")
+nodes/HitReactBlockAnim/position = Vector2(920, 1100)
+nodes/HitReactBlock/node = SubResource("AnimationNodeOneShot_hit_react_block")
+nodes/HitReactBlock/position = Vector2(1920, 280)
+nodes/HitReactFrontAnim/node = SubResource("AnimationNodeAnimation_hit_react_front")
+nodes/HitReactFrontAnim/position = Vector2(920, 1300)
+nodes/HitReactFront/node = SubResource("AnimationNodeOneShot_hit_react_front")
+nodes/HitReactFront/position = Vector2(2200, 280)
+nodes/HitReactBackAnim/node = SubResource("AnimationNodeAnimation_hit_react_back")
+nodes/HitReactBackAnim/position = Vector2(920, 1500)
+nodes/HitReactBack/node = SubResource("AnimationNodeOneShot_hit_react_back")
+nodes/HitReactBack/position = Vector2(2480, 280)
+nodes/HitReactLeftAnim/node = SubResource("AnimationNodeAnimation_hit_react_left")
+nodes/HitReactLeftAnim/position = Vector2(920, 1700)
+nodes/HitReactLeft/node = SubResource("AnimationNodeOneShot_hit_react_left")
+nodes/HitReactLeft/position = Vector2(2760, 280)
+nodes/HitReactRightAnim/node = SubResource("AnimationNodeAnimation_hit_react_right")
+nodes/HitReactRightAnim/position = Vector2(920, 1900)
+nodes/HitReactRight/node = SubResource("AnimationNodeOneShot_hit_react_right")
+nodes/HitReactRight/position = Vector2(3040, 280)
+nodes/HitReactGuardBreakAnim/node = SubResource("AnimationNodeAnimation_hit_react_guard_break")
+nodes/HitReactGuardBreakAnim/position = Vector2(920, 2100)
+nodes/HitReactGuardBreak/node = SubResource("AnimationNodeOneShot_hit_react_guard_break")
+nodes/HitReactGuardBreak/position = Vector2(3320, 280)
+node_connections = [&"output", 0, &"HitReactGuardBreak", &"ShieldMode", 0, &"Locomotion", &"ShieldMode", 1, &"ShieldLocomotion", &"RollShot", 0, &"ShieldMode", &"RollShot", 1, &"Roll", &"BackstepShot", 0, &"RollShot", &"BackstepShot", 1, &"Backstep", &"Sword_Idle", 0, &"BackstepShot", &"Sword_Idle", 1, &"SwordIdleAnim", &"Sword_Attack", 0, &"Sword_Idle", &"Sword_Attack", 1, &"SwordAttackAnim", &"HeavySwordTimed", 0, &"HeavySwordAnim", &"HeavySwordAttack", 0, &"Sword_Attack", &"HeavySwordAttack", 1, &"HeavySwordTimed", &"HeavyShieldAttack", 0, &"HeavySwordAttack", &"HeavyShieldAttack", 1, &"ShieldAttackAnim", &"ShieldParryTimed", 0, &"ShieldParryAnim", &"ShieldParryShot", 0, &"HeavyShieldAttack", &"ShieldParryShot", 1, &"ShieldParryTimed", &"HitReactBlock", 0, &"ShieldParryShot", &"HitReactBlock", 1, &"HitReactBlockAnim", &"HitReactFront", 0, &"HitReactBlock", &"HitReactFront", 1, &"HitReactFrontAnim", &"HitReactBack", 0, &"HitReactFront", &"HitReactBack", 1, &"HitReactBackAnim", &"HitReactLeft", 0, &"HitReactBack", &"HitReactLeft", 1, &"HitReactLeftAnim", &"HitReactRight", 0, &"HitReactLeft", &"HitReactRight", 1, &"HitReactRightAnim", &"HitReactGuardBreak", 0, &"HitReactRight", &"HitReactGuardBreak", 1, &"HitReactGuardBreakAnim"]
 
 [node name="UAL1_Standard" unique_id=383031239 instance=ExtResource("1_w2ni8")]
 
@@ -202,10 +334,15 @@ transform = Transform3D(0.51514375, 0.41199562, 0.7515901, 0.0030345656, 0.87601
 "libraries/Sword And Shield Block" = ExtResource("5_w8k6s")
 libraries/UAL2_Standard = ExtResource("5_x3by3")
 
+
+libraries/UAL1_Standard_DS1_FixedFingers = ExtResource("4_ds1")
+
 [node name="AnimationTree" type="AnimationTree" parent="." index="2" unique_id=1166315884]
 tree_root = SubResource("AnimationNodeBlendTree_w2ni8")
 anim_player = NodePath("../AnimationPlayer")
 parameters/Locomotion/blend_position = 0.0
+parameters/ShieldLocomotion/blend_position = Vector2(0, 1)
+parameters/ShieldMode/blend_amount = 0.0
 parameters/RollShot/active = false
 parameters/RollShot/internal_active = false
 parameters/RollShot/request = 0
@@ -223,7 +360,25 @@ parameters/HeavySwordAttack/request = 0
 parameters/HeavyShieldAttack/active = false
 parameters/HeavyShieldAttack/internal_active = false
 parameters/HeavyShieldAttack/request = 0
-parameters/ShieldParryTimed/scale = 1.5
+parameters/ShieldParryTimed/scale = 2.5
 parameters/ShieldParryShot/active = false
 parameters/ShieldParryShot/internal_active = false
 parameters/ShieldParryShot/request = 0
+parameters/HitReactBlock/active = false
+parameters/HitReactBlock/internal_active = false
+parameters/HitReactBlock/request = 0
+parameters/HitReactFront/active = false
+parameters/HitReactFront/internal_active = false
+parameters/HitReactFront/request = 0
+parameters/HitReactBack/active = false
+parameters/HitReactBack/internal_active = false
+parameters/HitReactBack/request = 0
+parameters/HitReactLeft/active = false
+parameters/HitReactLeft/internal_active = false
+parameters/HitReactLeft/request = 0
+parameters/HitReactRight/active = false
+parameters/HitReactRight/internal_active = false
+parameters/HitReactRight/request = 0
+parameters/HitReactGuardBreak/active = false
+parameters/HitReactGuardBreak/internal_active = false
+parameters/HitReactGuardBreak/request = 0

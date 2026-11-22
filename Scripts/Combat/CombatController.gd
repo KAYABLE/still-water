@@ -3,6 +3,7 @@ extends Node
 @export var weapon_path: NodePath = ^"../Model/Weapon/TestSword"
 @export var defense_path: NodePath = ^"../PlayerDefense"
 @export var animation_tree_path: NodePath = ^"../Model/UAL1_Standard/AnimationTree"
+@export var equipment_visual_path: NodePath = ^"../EquipmentVisualController"
 
 @export_group("Light Attack")
 @export var light_damage: float = 25.0
@@ -28,9 +29,23 @@ var last_attack_name: String = ""
 var dbg_just_count: int = 0
 var dbg_pressed: bool = false
 
-@onready var weapon = get_node_or_null(weapon_path)
+@onready var equipment_visual: Node = get_node_or_null(equipment_visual_path)
 @onready var player_defense: Node = get_node_or_null(defense_path)
 @onready var animation_tree: AnimationTree = get_node_or_null(animation_tree_path)
+
+# Resolved fresh for every attack: the equipped weapon can change
+# while this node lives (item cycling).
+var weapon: Node = null
+
+
+# The weapon is whatever EquipmentVisualController currently holds in
+# the right hand; fall back to a statically placed weapon if present.
+func _resolve_weapon() -> Node:
+	if equipment_visual != null and equipment_visual.has_method("get_current_right_mesh"):
+		var mesh: Node = equipment_visual.get_current_right_mesh()
+		if mesh != null:
+			return mesh
+	return get_node_or_null(weapon_path)
 
 
 func _process(_delta: float) -> void:
@@ -93,7 +108,8 @@ func attack(
 	if attacking:
 		return
 
-	if not is_instance_valid(weapon):
+	weapon = _resolve_weapon()
+	if not is_instance_valid(weapon) or not weapon.has_method("begin_attack"):
 		push_warning("CombatController: Weapon not found!")
 		return
 
@@ -114,7 +130,8 @@ func attack(
 		attacking = false
 		return
 
-	weapon.damage = damage
+	if "damage" in weapon:
+		weapon.damage = damage
 	weapon.begin_attack()
 
 	print(attack_name, " ACTIVE")

@@ -40,14 +40,17 @@ func _apply(ev: Dictionary) -> void:
 		"mouse_click":
 			var pos := Vector2(ev.get("x", 0), ev.get("y", 0))
 			var btn := int(ev.get("button", MOUSE_BUTTON_LEFT))
+			var shift := bool(ev.get("shift", false))
 			var press := InputEventMouseButton.new()
 			press.position = pos
 			press.button_index = btn
+			press.shift_pressed = shift
 			press.pressed = true
 			Input.parse_input_event(press)
 			var release := InputEventMouseButton.new()
 			release.position = pos
 			release.button_index = btn
+			release.shift_pressed = shift
 			release.pressed = false
 			Input.parse_input_event(release)
 		"mouse_move":
