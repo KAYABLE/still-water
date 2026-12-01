@@ -1,36 +1,40 @@
 extends CanvasLayer
 
 # ==================================================
-# REST MENU
+# WELL MENU
 #
-# Full-screen overlay opened by WellZone once the player
-# has walked up to a well and rested. Resting itself
-# (healing, resurrection) already happened before this
-# opens, so closing the menu is just "get up and go" —
-# there is nothing to confirm or commit.
+# Left-side overlay opened by WellZone once the player
+# has walked up to a well, sat down, and rested.
+# Resting itself (healing, resurrection) already
+# happened before this opens, so Exit Well is just
+# "get up and go" — there is nothing to confirm or
+# commit.
 #
 # Runs at PROCESS_MODE_ALWAYS (set in the scene) and
 # pauses the tree while open, same contract as
-# InventoryMenu. Escape closes it; the Leave row is
-# focused on open so arrow keys and Enter work with no
-# mouse.
+# InventoryMenu. The mouse is released while it is
+# open so every row can be clicked; Escape also
+# closes it. WellZone listens on `closed` to play the
+# stand-up animation.
 #
-# The Warp and Upgrades rows exist disabled: the shape
-# of the menu is part of the design language, and a row
-# that is greyed out reads as "not yet" rather than
-# "missing".
+# Level Up, Attune Magic and Travel exist disabled:
+# the shape of the menu is part of the design language,
+# and a row that is greyed out reads as "not yet"
+# rather than "missing".
 # ==================================================
 
 signal opened
 signal closed
 
-@onready var note: Label = $Root/Frame/Margin/VBox/Note
-@onready var rows: VBoxContainer = $Root/Frame/Margin/VBox/Rows
-@onready var warp_button: Button = $Root/Frame/Margin/VBox/Rows/WarpButton
-@onready var upgrade_button: Button = $Root/Frame/Margin/VBox/Rows/UpgradeButton
-@onready var leave_button: Button = $Root/Frame/Margin/VBox/Rows/LeaveButton
+@onready var exit_button: Button = $Root/Frame/Margin/VBox/Rows/ExitButton
+@onready var level_up_button: Button = $Root/Frame/Margin/VBox/Rows/LevelUpButton
+@onready var attune_magic_button: Button = $Root/Frame/Margin/VBox/Rows/AttuneMagicButton
+@onready var travel_button: Button = $Root/Frame/Margin/VBox/Rows/TravelButton
 
 var _open: bool = false
+
+## Mouse mode from before the menu opened, handed back on close.
+var _saved_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_CAPTURED
 
 
 func _ready() -> void:
@@ -39,11 +43,12 @@ func _ready() -> void:
 	visible = false
 	add_to_group(&"rest_menu")
 
-	leave_button.pressed.connect(close)
+	exit_button.pressed.connect(close)
 
 	# Placeholder rows: present, but not yet actionable.
-	warp_button.disabled = true
-	upgrade_button.disabled = true
+	level_up_button.disabled = true
+	attune_magic_button.disabled = true
+	travel_button.disabled = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -61,6 +66,11 @@ func open() -> void:
 	visible = true
 	get_tree().paused = true
 
+	# The cursor is captured by the player camera during play; a menu
+	# you can click needs it back.
+	_saved_mouse_mode = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 	# The contextual prompt belongs to the world, not to this menu:
 	# "Rest at the Well" sitting under a menu you are already inside
 	# reads as a second thing asking for the same key.
@@ -68,9 +78,9 @@ func open() -> void:
 	if prompt != null:
 		prompt.visible = false
 
-	# Only Leave is focusable (the placeholders are disabled), so this
-	# both focuses the menu and makes Enter mean "get up".
-	leave_button.grab_focus()
+	# The menu works with mouse or keyboard: focus Exit Well so
+	# Enter means "get up" too.
+	exit_button.grab_focus()
 	opened.emit()
 
 
@@ -80,6 +90,8 @@ func close() -> void:
 	_open = false
 	visible = false
 	get_tree().paused = false
+
+	Input.mouse_mode = _saved_mouse_mode
 
 	# The interactor was frozen while paused, so it never re-emitted
 	# target_changed. Repaint by hand or the prompt stays hidden.

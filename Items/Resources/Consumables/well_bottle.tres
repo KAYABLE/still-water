@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Items/Resources/Consumables/consumable_data.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b0r24kxp5vr8j" path="res://icon.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"well_bottle"
+display_name = "Well Bottle"
+description = "A bottle of well water. Restores HP. Placeholder: charges and healing are not wired yet."
+icon = ExtResource("2_icon")
+effect_id = &"heal_hp"
+effect_value = 100.0
+max_stack = 3

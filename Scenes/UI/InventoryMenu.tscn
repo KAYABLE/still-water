@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://y7r2ohljoctk"]
 
-[ext_resource type="Script" path="res://Scripts/UI/inventory_menu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://ba745q8gv3txv" path="res://Scripts/UI/inventory_menu.gd" id="1_script"]
 
 [sub_resource type="StyleBoxFlat" id="sb_frame"]
 bg_color = Color(0.07, 0.07, 0.09, 0.97)
@@ -16,127 +16,210 @@ corner_radius_bottom_left = 6
 
 [sub_resource type="ButtonGroup" id="bg_tabs"]
 
-[node name="InventoryMenu" type="CanvasLayer"]
+[node name="InventoryMenu" type="CanvasLayer" unique_id=968904754]
 process_mode = 3
 layer = 10
 script = ExtResource("1_script")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=1143439099]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 
-[node name="Dim" type="ColorRect" parent="Root"]
-anchors_preset = 15
+[node name="Dim" type="ColorRect" parent="Root" unique_id=779143567]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
-color = Color(0, 0, 0, 0.6)
+color = Color(0, 0, 0, 0)
 
-[node name="Frame" type="PanelContainer" parent="Root"]
+[node name="Frame" type="PanelContainer" parent="Root" unique_id=402499780]
+layout_mode = 0
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -480.0
-offset_top = -290.0
-offset_right = 480.0
-offset_bottom = 290.0
+offset_left = -490.0
+offset_top = -300.0
+offset_right = 490.0
+offset_bottom = 300.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 theme_override_styles/panel = SubResource("sb_frame")
 
-[node name="Margin" type="MarginContainer" parent="Root/Frame"]
+[node name="Margin" type="MarginContainer" parent="Root/Frame" unique_id=1380085104]
+layout_mode = 2
 theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
+theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_bottom = 16
 
-[node name="VBox" type="VBoxContainer" parent="Root/Frame/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Root/Frame/Margin" unique_id=1873604827]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Root/Frame/Margin/VBox" unique_id=1574437185]
+layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Tabs" type="HBoxContainer" parent="Root/Frame/Margin/VBox"]
+[node name="Title" type="Label" parent="Root/Frame/Margin/VBox/Header" unique_id=1989724277]
+layout_mode = 2
+theme_type_variation = &"SectionHeader"
+text = "Inventory"
+
+[node name="Spacer" type="Control" parent="Root/Frame/Margin/VBox/Header" unique_id=1769380743]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Root/Frame/Margin/VBox/Header" unique_id=1723980827]
+layout_mode = 2
+theme_type_variation = &"Hint"
+text = "I — items      Tab — equipment      Esc — close"
+vertical_alignment = 1
+
+[node name="Tabs" type="HBoxContainer" parent="Root/Frame/Margin/VBox" unique_id=857838447]
+layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="TabWeapons" type="Button" parent="Root/Frame/Margin/VBox/Tabs"]
-button_group = SubResource("bg_tabs")
+[node name="ItemsTab" type="Button" parent="Root/Frame/Margin/VBox/Tabs" unique_id=1690147008]
+layout_mode = 2
 toggle_mode = true
-pressed = true
-text = "Weapons"
-
-[node name="TabShields" type="Button" parent="Root/Frame/Margin/VBox/Tabs"]
 button_group = SubResource("bg_tabs")
-toggle_mode = true
-text = "Shields"
+text = "Items  [I]"
 
-[node name="TabSpells" type="Button" parent="Root/Frame/Margin/VBox/Tabs"]
+[node name="EquipmentTab" type="Button" parent="Root/Frame/Margin/VBox/Tabs" unique_id=195027358]
+layout_mode = 2
+toggle_mode = true
 button_group = SubResource("bg_tabs")
-toggle_mode = true
-text = "Spells"
+text = "Equipment  [Tab]"
 
-[node name="TabConsumables" type="Button" parent="Root/Frame/Margin/VBox/Tabs"]
-button_group = SubResource("bg_tabs")
-toggle_mode = true
-text = "Consumables"
-
-[node name="Body" type="HBoxContainer" parent="Root/Frame/Margin/VBox"]
+[node name="Content" type="Control" parent="Root/Frame/Margin/VBox" unique_id=1653831783]
+layout_mode = 2
 size_flags_vertical = 3
+
+[node name="ItemsView" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content" unique_id=1855020174]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 16
 
-[node name="Scroll" type="ScrollContainer" parent="Root/Frame/Margin/VBox/Body"]
+[node name="Scroll" type="ScrollContainer" parent="Root/Frame/Margin/VBox/Content/ItemsView" unique_id=609859067]
 custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Grid" type="GridContainer" parent="Root/Frame/Margin/VBox/Body/Scroll"]
+[node name="Grid" type="GridContainer" parent="Root/Frame/Margin/VBox/Content/ItemsView/Scroll" unique_id=679862843]
+layout_mode = 2
 size_flags_horizontal = 3
-columns = 5
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
+columns = 5
 
-[node name="Detail" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Body"]
+[node name="Detail" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/ItemsView" unique_id=830602347]
 custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="DetailIcon" type="TextureRect" parent="Root/Frame/Margin/VBox/Body/Detail"]
+[node name="DetailIcon" type="TextureRect" parent="Root/Frame/Margin/VBox/Content/ItemsView/Detail" unique_id=39203742]
 custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="DetailName" type="Label" parent="Root/Frame/Margin/VBox/Body/Detail"]
-mouse_filter = 2
+[node name="DetailName" type="Label" parent="Root/Frame/Margin/VBox/Content/ItemsView/Detail" unique_id=1311819077]
+layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = ""
 horizontal_alignment = 1
 
-[node name="DetailDesc" type="Label" parent="Root/Frame/Margin/VBox/Body/Detail"]
+[node name="DetailDesc" type="Label" parent="Root/Frame/Margin/VBox/Content/ItemsView/Detail" unique_id=501126099]
+layout_mode = 2
 size_flags_vertical = 3
-mouse_filter = 2
-text = ""
 autowrap_mode = 3
 
-[node name="DetailStats" type="Label" parent="Root/Frame/Margin/VBox/Body/Detail"]
-mouse_filter = 2
+[node name="DetailStats" type="Label" parent="Root/Frame/Margin/VBox/Content/ItemsView/Detail" unique_id=2037281067]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.78, 0.72, 1)
-text = ""
 autowrap_mode = 3
 
-[node name="EquipButton" type="Button" parent="Root/Frame/Margin/VBox/Body/Detail"]
+[node name="EquipButton" type="Button" parent="Root/Frame/Margin/VBox/Content/ItemsView/Detail" unique_id=1587949160]
+layout_mode = 2
 disabled = true
 text = "Equip"
 
-[node name="Hint" type="Label" parent="Root/Frame/Margin/VBox"]
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_font_sizes/font_size = 13
-text = "Tab - close      LMB - select      Equip moves the item into its quick slot"
+[node name="EquipmentView" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content" unique_id=258795962]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="TopRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView" unique_id=472639982]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="MagicBlock" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow" unique_id=376153518]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="MagicHeader" type="Label" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow/MagicBlock" unique_id=691641409]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.561, 0.29, 1)
+theme_override_font_sizes/font_size = 16
+text = "Magic  ·  top slot"
+
+[node name="MagicRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow/MagicBlock" unique_id=1689156403]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="HandsBlock" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow" unique_id=291218622]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="HandsHeader" type="Label" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow/HandsBlock" unique_id=1987417019]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.561, 0.29, 1)
+theme_override_font_sizes/font_size = 16
+text = "Hands"
+
+[node name="HandsRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow/HandsBlock" unique_id=1889252296]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="ItemsBlock" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView" unique_id=1461724109]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="ItemsHeader" type="Label" parent="Root/Frame/Margin/VBox/Content/EquipmentView/ItemsBlock" unique_id=469172240]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.561, 0.29, 1)
+theme_override_font_sizes/font_size = 16
+text = "Items"
+
+[node name="ItemsRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/ItemsBlock" unique_id=1428487924]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="PlaceholderNote" type="Label" parent="Root/Frame/Margin/VBox/Content/EquipmentView" unique_id=268643449]
+layout_mode = 2
+theme_type_variation = &"Hint"
+text = "Placeholder layout — well bottle charges and slot wiring come later."
 horizontal_alignment = 1

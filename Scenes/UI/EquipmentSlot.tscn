@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/equipment_slot.gd" id="1_slot"]
+
+[sub_resource type="StyleBoxFlat" id="sb_slot"]
+bg_color = Color(0.129, 0.114, 0.094, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.341, 0.306, 0.255, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[node name="EquipmentSlot" type="PanelContainer"]
+custom_minimum_size = Vector2(160, 140)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("sb_slot")
+script = ExtResource("1_slot")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SlotLabel" type="Label" parent="VBox"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.655, 0.612, 0.533, 1)
+theme_override_font_sizes/font_size = 12
+text = "Slot"
+horizontal_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="VBox"]
+custom_minimum_size = Vector2(56, 56)
+mouse_filter = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="VBox"]
+mouse_filter = 2
+theme_override_font_sizes/font_size = 14
+text = "—"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SubLabel" type="Label" parent="VBox"]
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.655, 0.612, 0.533, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

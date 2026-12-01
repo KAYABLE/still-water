@@ -341,12 +341,36 @@ func _run() -> void:
 		"resurrected dummy collides again"
 	)
 
+	var menu_opened := await _wait_for(
+		func(): return rest_menu != null and bool(rest_menu.call("is_open")),
+		300
+	)
 	_check(
-		rest_menu != null and bool(rest_menu.call("is_open")),
-		"rest menu opened"
+		menu_opened < 300,
+		"well menu opened once seated (frames waited: %d)" % menu_opened
 	)
 	_check(paused, "tree paused while resting")
-	_check(not bool(player.get("input_locked")), "player control handed back on arrival")
+	_check(
+		bool(player.get("input_locked")),
+		"player control locked while seated at the well"
+	)
+
+	var animator := player.get_node_or_null("Animator")
+	_check(animator != null, "Animator present on the player")
+	_check(
+		animator != null and bool(animator.call("is_resting")),
+		"player is playing the sitting animation"
+	)
+
+	var rest_frame := rest_menu.get_node("Root/Frame") as Control
+	_check(
+		rest_frame != null and rest_frame.anchor_left == 0.0 and rest_frame.anchor_right == 0.0,
+		"well menu is docked to the left side of the screen"
+	)
+	_check(
+		rest_frame != null and rest_frame.get_node("Margin/VBox/Rows/ExitButton") != null,
+		"well menu shows the Exit Well row"
+	)
 	_check(
 		prompt != null and not prompt.visible,
 		"interaction prompt yields while the rest menu is open"
@@ -362,6 +386,16 @@ func _run() -> void:
 	_check(
 		prompt.visible,
 		"interaction prompt repaints once the rest menu closes"
+	)
+
+	var stood := await _wait_for(
+		func(): return not bool(player.get("input_locked")),
+		240
+	)
+	_check(stood < 240, "player stood back up (frames waited: %d)" % stood)
+	_check(
+		animator != null and not bool(animator.call("is_resting")),
+		"sitting animation ended after standing"
 	)
 
 	player.global_position = Vector3(-15, 1.0, -15)

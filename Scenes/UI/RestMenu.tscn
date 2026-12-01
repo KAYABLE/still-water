@@ -1,78 +1,94 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bhm4yoxkrkoqm"]
 
-[ext_resource type="Script" path="res://Scripts/UI/rest_menu.gd" id="1_rest"]
+[ext_resource type="Script" uid="uid://b0nspqhojnnb6" path="res://Scripts/UI/rest_menu.gd" id="1_rest"]
 
-[node name="RestMenu" type="CanvasLayer"]
+[node name="RestMenu" type="CanvasLayer" unique_id=1665235036]
 process_mode = 3
 layer = 5
 script = ExtResource("1_rest")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=1509058676]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 
-[node name="Dim" type="ColorRect" parent="Root"]
+[node name="Dim" type="ColorRect" parent="Root" unique_id=1134193388]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
-color = Color(0, 0, 0, 0.6)
+color = Color(0, 0, 0, 0)
 
-[node name="Frame" type="PanelContainer" parent="Root"]
+[node name="Frame" type="PanelContainer" parent="Root" unique_id=1173504246]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
+anchors_preset = 4
 anchor_top = 0.5
-anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -124.0
-offset_right = 200.0
-offset_bottom = 124.0
-grow_horizontal = 2
+offset_left = 32.0
+offset_top = -190.0
+offset_right = 372.0
+offset_bottom = 190.0
 grow_vertical = 2
 
-[node name="Margin" type="MarginContainer" parent="Root/Frame"]
+[node name="Margin" type="MarginContainer" parent="Root/Frame" unique_id=537108448]
 layout_mode = 2
 theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 18
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_bottom = 20
 
-[node name="VBox" type="VBoxContainer" parent="Root/Frame/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Root/Frame/Margin" unique_id=307256179]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Root/Frame/Margin/VBox"]
+[node name="Title" type="Label" parent="Root/Frame/Margin/VBox" unique_id=1457076755]
 layout_mode = 2
 theme_type_variation = &"SectionHeader"
 text = "The Well"
 
-[node name="Note" type="Label" parent="Root/Frame/Margin/VBox"]
+[node name="Note" type="Label" parent="Root/Frame/Margin/VBox" unique_id=2139407690]
 layout_mode = 2
 theme_type_variation = &"Body"
 text = "Health and vigor restored."
 
-[node name="Rows" type="VBoxContainer" parent="Root/Frame/Margin/VBox"]
+[node name="Divider" type="ColorRect" parent="Root/Frame/Margin/VBox" unique_id=38963682]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-theme_override_constants/separation = 6
+mouse_filter = 2
+color = Color(0.341, 0.306, 0.255, 1)
 
-[node name="WarpButton" type="Button" parent="Root/Frame/Margin/VBox/Rows"]
+[node name="Rows" type="VBoxContainer" parent="Root/Frame/Margin/VBox" unique_id=2068029191]
 layout_mode = 2
-text = "Travel to another well"
+size_flags_vertical = 3
+theme_override_constants/separation = 8
 
-[node name="UpgradeButton" type="Button" parent="Root/Frame/Margin/VBox/Rows"]
+[node name="ExitButton" type="Button" parent="Root/Frame/Margin/VBox/Rows" unique_id=1912711594]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Spend well pearls"
+text = "Exit Well"
 
-[node name="LeaveButton" type="Button" parent="Root/Frame/Margin/VBox/Rows"]
+[node name="LevelUpButton" type="Button" parent="Root/Frame/Margin/VBox/Rows" unique_id=1312511243]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Leave the well"
+text = "Level Up"
+
+[node name="AttuneMagicButton" type="Button" parent="Root/Frame/Margin/VBox/Rows" unique_id=799042855]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Attune Magic"
+
+[node name="TravelButton" type="Button" parent="Root/Frame/Margin/VBox/Rows" unique_id=591684165]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Travel"
+
+[node name="Hint" type="Label" parent="Root/Frame/Margin/VBox" unique_id=1950965496]
+layout_mode = 2
+theme_type_variation = &"Hint"
+text = "Esc — get up"
+horizontal_alignment = 2

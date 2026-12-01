@@ -528,6 +528,117 @@ func is_oneshot_active(node_name: StringName) -> bool:
 
 
 # ==================================================
+# WELL REST
+# ==================================================
+# The bonfire rest clips double as "sitting at the well":
+# sit down, hold the seated pose, stand back up. While
+# resting, the AnimationTree is switched off and the
+# AnimationPlayer plays the clips directly, because the
+# tree's locomotion graph has no seated state to blend
+# into. Everything is restored on stand-up.
+
+const REST_SIT_CLIP := "a00_7700"
+const REST_IDLE_CLIP := "a00_7701"
+const REST_STAND_CLIP := "a00_7702"
+
+## True from sit_at_well() until end_well_rest().
+var _resting: bool = false
+
+
+## Starts the sit-down clip. Returns its length in seconds so the
+## caller can open the well menu once the character is seated.
+## Returns 0.0 when the clips are missing (rest still works, the
+## player just stays standing).
+func sit_at_well() -> float:
+	if _resting:
+		return 0.0
+
+	var player := _get_animation_player()
+	if player == null:
+		return 0.0
+
+	var clip := _rest_clip(REST_SIT_CLIP)
+	if not player.has_animation(clip):
+		return 0.0
+
+	_resting = true
+	if _tree != null:
+		_tree.active = false
+
+	player.play(clip)
+	player.seek(0.0, true)
+	return _clip_length(clip)
+
+
+## Swaps to the seated idle pose and holds it. Called once the
+## sit-down clip has finished and the well menu is about to open.
+func hold_rest_pose() -> void:
+	if not _resting:
+		return
+
+	var player := _get_animation_player()
+	if player == null:
+		return
+
+	var clip := _rest_clip(REST_IDLE_CLIP)
+	if not player.has_animation(clip):
+		return
+
+	player.play(clip)
+	player.seek(0.0, true)
+
+
+## Starts the stand-up clip. Returns its length in seconds so the
+## caller can hand control back when the pose has finished.
+func stand_from_well() -> float:
+	if not _resting:
+		return 0.0
+
+	var player := _get_animation_player()
+	if player == null:
+		_resting = false
+		return 0.0
+
+	var clip := _rest_clip(REST_STAND_CLIP)
+	if not player.has_animation(clip):
+		end_well_rest()
+		return 0.0
+
+	player.play(clip)
+	player.seek(0.0, true)
+	return _clip_length(clip)
+
+
+## Ends the rest: the AnimationTree takes the body back.
+func end_well_rest() -> void:
+	if not _resting:
+		return
+
+	_resting = false
+
+	var player := _get_animation_player()
+	if player != null:
+		player.stop()
+
+	if _tree != null:
+		_tree.active = true
+	_reapply_state()
+
+
+func is_resting() -> bool:
+	return _resting
+
+
+## Full AnimationPlayer name for one of the shared a00 rest clips.
+func _rest_clip(clip_id: String) -> StringName:
+	return StringName("%s/%s%s" % [
+		WeaponAnimationStyle.CLIP_LIBRARY,
+		WeaponAnimationStyle.CLIP_FOLDER,
+		clip_id,
+	])
+
+
+# ==================================================
 # CLIP LOOKUP
 # ==================================================
 

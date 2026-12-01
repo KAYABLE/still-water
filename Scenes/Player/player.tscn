@@ -23,6 +23,7 @@
 [ext_resource type="Script" uid="uid://ddpdfe0mpsrp3" path="res://Scripts/Inventory/inventory.gd" id="19_inv"]
 [ext_resource type="Script" uid="uid://bl6vdrjwgstbd" path="res://Scripts/Player/player_interactor.gd" id="20_inter"]
 [ext_resource type="Script" uid="uid://cium3mq536h8q" path="res://Scripts/Player/player_animator.gd" id="21_anim"]
+[ext_resource type="Resource" path="res://Items/Resources/Consumables/well_bottle.tres" id="22_well"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g4v7s"]
 radius = 0.49658203
@@ -85,7 +86,7 @@ script = ExtResource("6_0u5uq")
 
 [node name="Inventory" type="Node" parent="." unique_id=303505773]
 script = ExtResource("19_inv")
-starting_items = [ExtResource("12_sword"), ExtResource("16_axe"), ExtResource("13_shield"), ExtResource("17_rshield"), ExtResource("15_flask"), ExtResource("14_spell")]
+starting_items = [ExtResource("12_sword"), ExtResource("16_axe"), ExtResource("13_shield"), ExtResource("17_rshield"), ExtResource("15_flask"), ExtResource("14_spell"), ExtResource("22_well")]
 
 [node name="LockOn" type="Node" parent="." unique_id=1868712471]
 script = ExtResource("8_lockon")
