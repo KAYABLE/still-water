@@ -3,7 +3,6 @@
 [ext_resource type="Texture2D" uid="uid://bg8eycp31fh16" path="res://Items/Resources/Weapons/icons/test_axe.png" id="1_icon"]
 [ext_resource type="Script" uid="uid://brnxoi81xvcah" path="res://Items/Resources/Weapons/weapon_data.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://Scenes/weapons/Test_Axe.tscn" id="3_scene"]
-[ext_resource type="AnimationNodeBlendTree" uid="uid://dnf0raa3gibv8" path="res://Scenes/Player/animation/weapon_sets/axe_set.tres" id="4_set"]
 
 [resource]
 script = ExtResource("1_script")
@@ -11,7 +10,7 @@ damage = 140.0
 stamina_cost = 22.0
 moveset_id = &"axe"
 mesh_scene = ExtResource("3_scene")
-animation_set = ExtResource("4_set")
+wepmotion_category = 30
 id = &"test_axe"
 display_name = "Test Axe"
 description = "A crude single-headed battle axe."

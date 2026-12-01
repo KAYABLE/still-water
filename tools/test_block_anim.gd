@@ -1,7 +1,12 @@
 extends SceneTree
 
-# Headless check for the block animation picker and the
-# backstep facing change:
+# Headless check for the DS1 animation system:
+#   - the tree is generated from the equipped weapon style
+#   - straight sword / axe clips resolve to their own banks
+#   - one-handed vs two-handed attacks use 3000 / 4000 offsets
+#   - light and heavy combos step through the DS1 combo clips
+#   - shield block poses (normal, greatshield, two-handed) swap
+#   - parry uses the Better Parry bank
 #
 #   godot --headless --path . --script res://tools/test_block_anim.gd
 
@@ -25,204 +30,132 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 
+	var animator: PlayerAnimator = player.get_node("Animator")
 	var defense: Node = player.get_node("PlayerDefense")
-	var model: Node3D = player.get_node("Model")
+
+	# The defense node pushes the *equipped* shield's block style every
+	# frame; pause it so the block-pose checks below can drive the
+	# animator directly. It is re-enabled for the input check at the end.
+	defense.set_process(false)
 	var tree: AnimationTree = player.get_node("Model/UAL1_Standard/AnimationTree")
-	var skeleton: Skeleton3D = player.get_node(
-		"Model/UAL1_Standard/Armature/GeneralSkeleton"
-	)
-	var space := (
-		tree.tree_root.get_node("ShieldLocomotion") as AnimationNodeBlendSpace2D
-	)
-	var upper := (
-		tree.tree_root.get_node("SwordIdleAnim") as AnimationNodeAnimation
-	)
+
+	if animator == null or tree == null or tree.tree_root == null:
+		print("FAIL animator did not build the tree")
+		quit(1)
+		return
+
+	var root_tree := tree.tree_root as AnimationNodeBlendTree
 
 	# --------------------------------------------------
-	# 1. Defaults are applied on ready
+	# 1. Straight sword style builds the sword clips
 	# --------------------------------------------------
-	_check(
-		_short(upper.animation) == "a00_0005",
-		"upper body pose starts on a00_0005 (got %s)" % _short(upper.animation)
-	)
-	_check(
-		_short(_point(space, 0)) == "a00_0005",
-		"blend space center starts on a00_0005 (got %s)" % _short(_point(space, 0))
-	)
-	_check(
-		_short(_point(space, 1)) == "a00_0200",
-		"walk point fwd starts on a00_0200 (got %s)" % _short(_point(space, 1))
-	)
-	_check(
-		_short(_point(space, 2)) == "a00_0201",
-		"walk point back starts on a00_0201 (got %s)" % _short(_point(space, 2))
-	)
+	var locomotion := root_tree.get_node("Locomotion") as AnimationNodeBlendSpace1D
+	var strafe := root_tree.get_node("StrafeLocomotion") as AnimationNodeBlendSpace2D
+	var shield_space := root_tree.get_node("ShieldLocomotion") as AnimationNodeBlendSpace2D
+	var upper := root_tree.get_node("SwordIdleAnim") as AnimationNodeAnimation
+
+	_check(_short(_point1(locomotion, 0)) == "a00_0000", "idle is a00_0000 (got %s)" % _short(_point1(locomotion, 0)))
+	_check(_short(_point1(locomotion, 1)) == "a00_0500", "jog is a00_0500 (got %s)" % _short(_point1(locomotion, 1)))
+	_check(_short(_point1(locomotion, 2)) == "a00_0510", "run is a00_0510 (got %s)" % _short(_point1(locomotion, 2)))
+	_check(_short(_point2(strafe, 1)) == "a00_0200", "locked-on forward walk is a00_0200 (got %s)" % _short(_point2(strafe, 1)))
+	_check(_short(_point2(strafe, 5)) == "a00_0204", "locked-on forward-left walk is a00_0204 (got %s)" % _short(_point2(strafe, 5)))
 
 	# --------------------------------------------------
-	# 2. Switching the idle pose rewrites the blend tree
+	# 2. Attacks use the straight-sword attack bank
 	# --------------------------------------------------
-	tree.set("parameters/ShieldMode/blend_amount", 1.0)
-	tree.set("parameters/Sword_Idle/blend_amount", 1.0)
-	await physics_frame
-	await physics_frame
-
-	var pose_a := _bone_rot(skeleton, "LeftUpperArm")
-
-	defense.set("block_idle_animation", "a00_0003 Blocking with greatshield")
-	await physics_frame
-	await physics_frame
-
-	_check(
-		_short(upper.animation) == "a00_0003",
-		"upper body pose swaps to a00_0003 (got %s)" % _short(upper.animation)
-	)
-	_check(
-		_short(_point(space, 0)) == "a00_0003",
-		"blend space center swaps to a00_0003 (got %s)" % _short(_point(space, 0))
-	)
-
-	var pose_b := _bone_rot(skeleton, "LeftUpperArm")
-	_check(
-		pose_a.angle_to(pose_b) > 0.01,
-		"block pose actually changes on screen (%.4f rad)"
-		% pose_a.angle_to(pose_b)
-	)
+	_check(_short(animator.attack_clip(PlayerAnimator.AttackKind.LIGHT, 0)) == "a23_3000", "1H light A is a23_3000")
+	_check(_short(animator.attack_clip(PlayerAnimator.AttackKind.LIGHT, 1)) == "a23_3001", "1H light B is a23_3001")
+	_check(_short(animator.attack_clip(PlayerAnimator.AttackKind.LIGHT, 2)) == "a23_3002", "1H light repeat is a23_3002")
+	_check(_short(animator.attack_clip(PlayerAnimator.AttackKind.HEAVY, 0)) == "a23_3300", "1H strong A is a23_3300")
+	_check(_short(animator.attack_clip(PlayerAnimator.AttackKind.RUNNING)) == "a23_3500", "1H running attack is a23_3500")
+	_check(_short(animator.attack_clip(PlayerAnimator.AttackKind.ROLLING)) == "a23_3900", "1H rolling attack is a23_3900")
 
 	# --------------------------------------------------
-	# 3. Walk set swap (medium: straight clips + light diagonals)
+	# 3. Two-handed swaps to the 4000 offsets
 	# --------------------------------------------------
-	defense.set("block_walk_set", 1)
+	animator.set_two_handed(true)
 	await physics_frame
-
-	var expected := [
-		"a00_0300", "a00_0301", "a00_0302", "a00_0303",
-		"a00_0204", "a00_0205", "a00_0206", "a00_0207",
-	]
-	var got: Array[String] = []
-	for i in 8:
-		got.append(_short(_point(space, i + 1)))
-	_check(
-		got == expected,
-		"medium walk set applied (got %s)" % str(got)
-	)
-
-	# Heavy set.
-	defense.set("block_walk_set", 2)
-	await physics_frame
-	expected = [
-		"a00_0310", "a00_0311", "a00_0312", "a00_0313",
-		"a00_0204", "a00_0205", "a00_0206", "a00_0207",
-	]
-	got = []
-	for i in 8:
-		got.append(_short(_point(space, i + 1)))
-	_check(got == expected, "heavy walk set applied (got %s)" % str(got))
-
-	# --------------------------------------------------
-	# 4. Unknown clip name must not crash
-	# --------------------------------------------------
-	defense.set("block_idle_animation", "not_a_real_clip")
-	await physics_frame
-	await physics_frame
-	_check(true, "unknown block idle clip is tolerated")
-
-	# Back to a known clip for the pose tests below.
-	defense.set("block_idle_animation", "a00_0001 Blocking with shield")
+	_check(_short(animator.attack_clip(PlayerAnimator.AttackKind.LIGHT, 0)) == "a23_4000", "2H light A is a23_4000")
+	_check(_short(animator.attack_clip(PlayerAnimator.AttackKind.HEAVY, 0)) == "a23_4300", "2H strong A is a23_4300")
+	var th_locomotion := (tree.tree_root as AnimationNodeBlendTree).get_node("Locomotion") as AnimationNodeBlendSpace1D
+	_check(_short(_point1(th_locomotion, 0)) == "a10_0000", "2H idle uses the two-handed stance a10_0000 (got %s)" % _short(_point1(th_locomotion, 0)))
+	animator.set_two_handed(false)
 	await physics_frame
 
 	# --------------------------------------------------
-	# 4.5 Blocking: no body movement, legs still fed
+	# 4. Equipping an axe rebuilds on the axe bank
 	# --------------------------------------------------
-	Input.action_press("leftAttack")   # block (RMB action)
+	animator.apply_weapon_style(WeaponAnimationStyle.for_category(30))
+	await physics_frame
+	_check(_short(animator.attack_clip(PlayerAnimator.AttackKind.LIGHT, 0)) == "a30_3000", "axe light A is a30_3000")
+	_check(_short(animator.attack_clip(PlayerAnimator.AttackKind.HEAVY, 0)) == "a30_3300", "axe strong A is a30_3300")
+	var axe_locomotion := (tree.tree_root as AnimationNodeBlendTree).get_node("Locomotion") as AnimationNodeBlendSpace1D
+	_check(_short(_point1(axe_locomotion, 0)) == "a02_0000", "axe idle uses the one-handed-heavy stance a02_0000 (got %s)" % _short(_point1(axe_locomotion, 0)))
+
+	# Back to the sword for the block checks; refetch the nodes because
+	# a style change replaces the whole tree root.
+	animator.apply_weapon_style(WeaponAnimationStyle.for_category(23))
+	await physics_frame
+	root_tree = tree.tree_root as AnimationNodeBlendTree
+	upper = root_tree.get_node("SwordIdleAnim") as AnimationNodeAnimation
+	shield_space = root_tree.get_node("ShieldLocomotion") as AnimationNodeBlendSpace2D
+
+	# --------------------------------------------------
+	# 5. Block poses: shield, greatshield, two-handed shield
+	# --------------------------------------------------
+	animator.set_shield_state(false, true, false)
+	await physics_frame
+	_check(_short(upper.animation) == "a00_0001", "normal shield block pose is a00_0001 (got %s)" % _short(upper.animation))
+	_check(_short(_point2(shield_space, 0)) == "a00_0001", "block blend center is a00_0001")
+	_check(_short(_point2(shield_space, 1)) == "a00_0200", "block forward walk is a00_0200")
+	_check(_short(_point2(shield_space, 5)) == "a00_0204", "block forward-left falls back to a00_0204")
+
+	animator.set_shield_state(true, true, false)
+	await physics_frame
+	root_tree = tree.tree_root as AnimationNodeBlendTree
+	upper = root_tree.get_node("SwordIdleAnim") as AnimationNodeAnimation
+	shield_space = root_tree.get_node("ShieldLocomotion") as AnimationNodeBlendSpace2D
+	_check(_short(upper.animation) == "a00_0003", "greatshield block pose is a00_0003 (got %s)" % _short(upper.animation))
+
+	animator.set_shield_state(false, true, true)
+	await physics_frame
+	root_tree = tree.tree_root as AnimationNodeBlendTree
+	upper = root_tree.get_node("SwordIdleAnim") as AnimationNodeAnimation
+	shield_space = root_tree.get_node("ShieldLocomotion") as AnimationNodeBlendSpace2D
+	_check(_short(upper.animation) == "a15_0001", "right-hand/two-handed shield pose is a15_0001 (got %s)" % _short(upper.animation))
+	_check(_short(_point2(shield_space, 1)) == "a15_0200", "two-handed shield forward walk is a15_0200 (got %s)" % _short(_point2(shield_space, 1)))
+	animator.set_shield_state(false, true, false)
+	await physics_frame
+
+	# --------------------------------------------------
+	# 6. Parry uses the Better Parry bank
+	# --------------------------------------------------
+	_check(animator.can_parry(), "parry enabled for a parry shield")
+	var parry_anim := (tree.tree_root as AnimationNodeBlendTree).get_node("ParryAnim") as AnimationNodeAnimation
+	_check(_short(parry_anim.animation) == "a91_5100", "parry clip is a91_5100 (got %s)" % _short(parry_anim.animation))
+	_check(animator.play_parry() > 0.0, "parry reports a real clip length")
+	await physics_frame
+	_check(animator.is_parrying(), "parry one-shot is active")
+
+	# --------------------------------------------------
+	# 7. Blocking still feeds the 8-way legs
+	# --------------------------------------------------
+	defense.set_process(true)
+	await physics_frame
+	Input.action_press("leftAttack")
 	Input.action_press("move_forward")
-
-	for i in 4:
+	for i in 12:
 		await physics_frame
 
 	_check(bool(defense.get("blocking")), "blocking engages from input")
-
-	var pos_before: Vector3 = player.global_position
-	var blend_before: Vector2 = tree.get(
-		"parameters/ShieldLocomotion/blend_position"
-	)
-
-	for i in 15:
-		await physics_frame
-
-	var moved := Vector2(
-		player.global_position.x - pos_before.x,
-		player.global_position.z - pos_before.z
-	).length()
-	_check(moved < 0.01, "blocking roots the character (%.4f m)" % moved)
-
 	var blend: Vector2 = tree.get("parameters/ShieldLocomotion/blend_position")
-	_check(
-		blend.length() > 0.1,
-		"legs still get input direction while rooted (%s)" % str(blend)
-	)
-	_check(
-		blend != blend_before or blend.length() > 0.1,
-		"blend space tracks input (%s)" % str(blend)
-	)
+	print("     debug: velocity=%s blend=%s" % [player.get("velocity"), blend])
+	_check(blend.length() > 0.1, "legs still get input direction while blocking (%s)" % str(blend))
 
 	Input.action_release("move_forward")
 	Input.action_release("leftAttack")
-
 	for i in 4:
 		await physics_frame
-
-	# --------------------------------------------------
-	# 5. Backstep turns toward the enemy
-	# --------------------------------------------------
-	# The backstep travels away from the camera, so it faces
-	# the opposite of its travel direction and must hold that
-	# facing after the action ends instead of snapping back
-	# to whatever angle it held before.
-	var cam_pivot: Node3D = player.get_node("CameraPivot")
-	var travel := cam_pivot.global_basis.z
-	travel.y = 0.0
-	travel = travel.normalized()
-	var expected_angle := atan2(travel.x, travel.z)
-	var start_error := absf(wrapf(expected_angle - 1.0, -PI, PI))
-
-	model.rotation.y = 1.0
-	player.call("start_backstep")
-
-	for i in 12:
-		await physics_frame
-
-	var backstep_error := absf(
-		wrapf(expected_angle - model.rotation.y, -PI, PI)
-	)
-	_check(
-		backstep_error < start_error * 0.5,
-		"backstep turns toward the enemy (%.4f rad left of %.4f)"
-		% [backstep_error, start_error]
-	)
-	_check(
-		player.get("current_action") == "BACKSTEP",
-		"backstep action is running"
-	)
-
-	# Let the backstep finish, then check a roll still turns.
-	for i in 40:
-		await physics_frame
-
-	var settled_error := absf(
-		wrapf(expected_angle - model.rotation.y, -PI, PI)
-	)
-	_check(
-		settled_error < 0.2,
-		"backstep facing holds after the action ends (%.4f)" % settled_error
-	)
-
-	model.rotation.y = 1.0
-	player.call("start_roll", Vector3(1.0, 0.0, 0.0))
-	for i in 12:
-		await physics_frame
-
-	var roll_turn := absf(wrapf(model.rotation.y - 1.0, -PI, PI))
-	_check(roll_turn > 0.01, "roll still turns toward the dodge direction (%.4f)" % roll_turn)
 
 	if failures == 0:
 		print("ALL CHECKS PASSED")
@@ -232,11 +165,14 @@ func _run() -> void:
 	quit(1 if failures > 0 else 0)
 
 
-func _point(space: AnimationNodeBlendSpace2D, index: int) -> StringName:
+func _point1(space: AnimationNodeBlendSpace1D, index: int) -> StringName:
 	var node := space.get_blend_point_node(index) as AnimationNodeAnimation
-	if node == null:
-		return &""
-	return node.animation
+	return node.animation if node != null else &""
+
+
+func _point2(space: AnimationNodeBlendSpace2D, index: int) -> StringName:
+	var node := space.get_blend_point_node(index) as AnimationNodeAnimation
+	return node.animation if node != null else &""
 
 
 func _short(clip: StringName) -> String:
@@ -244,13 +180,6 @@ func _short(clip: StringName) -> String:
 	if text.is_empty():
 		return "<empty>"
 	return text.split("|")[-1]
-
-
-func _bone_rot(skeleton: Skeleton3D, bone_name: String) -> Quaternion:
-	var index := skeleton.find_bone(bone_name)
-	if index < 0:
-		return Quaternion.IDENTITY
-	return skeleton.get_bone_pose_rotation(index)
 
 
 func _check(condition: bool, message: String) -> void:

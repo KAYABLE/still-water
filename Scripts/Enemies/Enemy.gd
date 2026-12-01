@@ -42,6 +42,23 @@ var state: State = State.IDLE
 var home_position: Vector3
 var target_in_range: bool = false
 
+# ---------- Death / resurrection ----------
+# Dead characters stay in the tree rather than queue_free()'d, so resting
+# at a well can put them back. Freeing on death would leave nothing to
+# restore and would silently drop them out of the resurrectable group.
+
+## True from death until resurrect() stands this character back up.
+var dead: bool = false
+
+## How long the body stays visible after death before it is hidden.
+## Purely cosmetic: it reads as a kill for a beat, then clears the
+## world so a corpse isn't left standing where you can't interact.
+@export var corpse_duration: float = 1.5
+
+var _spawn_transform: Transform3D
+var _spawn_layer: int = 0
+var _spawn_mask: int = 0
+
 var gravity: float = float(
 	ProjectSettings.get_setting("physics/3d/default_gravity")
 )
@@ -54,7 +71,11 @@ func _ready() -> void:
 	health = max_health
 	health_changed.emit(health, max_health)
 	add_to_group("enemies")
+	add_to_group("resurrectable")
 	home_position = global_position
+	_spawn_transform = global_transform
+	_spawn_layer = collision_layer
+	_spawn_mask = collision_mask
 
 	weapon = get_node_or_null(weapon_path)
 	animation_tree = get_node_or_null(animation_tree_path)
@@ -281,6 +302,9 @@ func parry_stun(duration: float) -> void:
 	print(name, " was PARRIED and stunned for ", duration, "s!")
 
 func take_damage(amount: float) -> void:
+	if dead:
+		return
+
 	health = maxf(0.0, health - amount)
 	_fire_oneshot(&"HitReactFront")
 	health_changed.emit(health, max_health)
@@ -290,14 +314,69 @@ func take_damage(amount: float) -> void:
 		die()
 
 
+func die() -> void:
+	if dead:
+		return
+	dead = true
+	attacking = false
+	state = State.IDLE
+	target_in_range = false
+	_stop()
+
+	# Stop being a body in the world, but do not free the node: it is the
+	# thing resting at a well will restore.
+	collision_layer = 0
+	collision_mask = 0
+	set_physics_process(false)
+
+	if weapon != null and is_instance_valid(weapon) and weapon.has_method("end_attack"):
+		weapon.end_attack()
+
+	print(name, " died.")
+
+	if corpse_duration <= 0.0:
+		visible = false
+	else:
+		var timer := get_tree().create_timer(corpse_duration)
+		timer.timeout.connect(_hide_if_still_dead)
+
+
+func _hide_if_still_dead() -> void:
+	if dead:
+		visible = false
+
+
+## Put this character back at its spawn point with full health. Called
+## by WellZone on rest. Returns true only when something was restored,
+## so callers can count the dead they brought back.
+func resurrect() -> bool:
+	if not dead:
+		return false
+
+	dead = false
+	global_transform = _spawn_transform
+	collision_layer = _spawn_layer
+	collision_mask = _spawn_mask
+	visible = true
+
+	health = max_health
+	health_changed.emit(health, max_health)
+
+	state = State.IDLE
+	attacking = false
+	stunned_timer = 0.0
+	cooldown = 0.0
+	target_in_range = false
+	_stop()
+	set_physics_process(true)
+
+	print(name, " resurrected.")
+	return true
+
+
 func _fire_oneshot(node_name: StringName) -> void:
 	if animation_tree:
 		animation_tree.set(
 			"parameters/%s/request" % node_name,
 			AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE,
 		)
-
-
-func die() -> void:
-	print(name, " died.")
-	queue_free()

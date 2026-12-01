@@ -3,7 +3,7 @@ extends Node3D
 @export var sensitivity: float = 0.002
 @export var min_pitch: float = -40.0
 @export var max_pitch: float = 60.0
-
+ 
 @export_group("Lock On")
 @export var lock_turn_speed: float = 12.0
 @export var lock_target_height_offset: float = 1.0

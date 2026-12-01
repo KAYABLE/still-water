@@ -9,10 +9,10 @@ extends Node
 # frees it when the slot changes. Spells and consumables
 # have no held mesh.
 #
-# The right-hand slot also drives the weapon animation set:
-# swapping the weapon swaps AnimationTree.tree_root to the
-# set that EquipmentData.animation_set points at, with the
-# live parameter values carried across.
+# The right-hand slot also drives the weapon animation style:
+# the equipped item's WeaponAnimationStyle (or the preset for
+# its wepmotion category) is handed to PlayerAnimator, which
+# rebuilds its tree around that class's clips.
 #
 # The hand sockets (Marker3D children of the hand bone
 # attachments) carry the grip transform, so spawned
@@ -26,34 +26,10 @@ extends Node
 @export var controller_path: NodePath = ^"../EquipmentController"
 @export var right_socket_path: NodePath = ^"../Model/UAL1_Standard/Armature/GeneralSkeleton/RightHandAttachment/RightHandSocket"
 @export var left_socket_path: NodePath = ^"../Model/UAL1_Standard/Armature/GeneralSkeleton/LeftHandAttachment/LeftHandSocket"
-@export var animation_tree_path: NodePath = ^"../Model/UAL1_Standard/AnimationTree"
-
-# Every parameter path the player's blend tree exposes. Each weapon set keeps
-# identical node names, so these resolve against whichever tree_root is active.
-const SHARED_PARAMETERS: Array = [
-	"Locomotion/blend_position",
-	"ShieldLocomotion/blend_position",
-	"ShieldMode/blend_amount",
-	"Sword_Idle/blend_amount",
-	"HeavySwordTimed/scale",
-	"ShieldParryTimed/scale",
-	"RollShot/active", "RollShot/internal_active", "RollShot/request",
-	"BackstepShot/active", "BackstepShot/internal_active", "BackstepShot/request",
-	"Sword_Attack/active", "Sword_Attack/internal_active", "Sword_Attack/request",
-	"HeavySwordAttack/active", "HeavySwordAttack/internal_active", "HeavySwordAttack/request",
-	"HeavyShieldAttack/active", "HeavyShieldAttack/internal_active", "HeavyShieldAttack/request",
-	"ShieldParryShot/active", "ShieldParryShot/internal_active", "ShieldParryShot/request",
-	"SwapShot/active", "SwapShot/internal_active", "SwapShot/request",
-	"HitReactBlock/active", "HitReactBlock/internal_active", "HitReactBlock/request",
-	"HitReactFront/active", "HitReactFront/internal_active", "HitReactFront/request",
-	"HitReactBack/active", "HitReactBack/internal_active", "HitReactBack/request",
-	"HitReactLeft/active", "HitReactLeft/internal_active", "HitReactLeft/request",
-	"HitReactRight/active", "HitReactRight/internal_active", "HitReactRight/request",
-	"HitReactGuardBreak/active", "HitReactGuardBreak/internal_active", "HitReactGuardBreak/request",
-]
+@export var animator_path: NodePath = ^"../Animator"
 
 var _controller: Node = null
-var _animation_tree: AnimationTree = null
+var _animator: PlayerAnimator = null
 var _right_socket: Node3D = null
 var _left_socket: Node3D = null
 var _right_mesh: Node3D = null
@@ -64,7 +40,7 @@ var _left_item: EquipmentData = null
 
 func _ready() -> void:
 	_controller = get_node_or_null(controller_path)
-	_animation_tree = get_node_or_null(animation_tree_path) as AnimationTree
+	_animator = get_node_or_null(animator_path) as PlayerAnimator
 	_right_socket = get_node_or_null(right_socket_path)
 	_left_socket = get_node_or_null(left_socket_path)
 
@@ -104,7 +80,7 @@ func _equip_right(item: EquipmentData) -> void:
 	_free_right()
 	_right_item = item
 	_right_mesh = _spawn(item, _right_socket)
-	_apply_animation_set(item)
+	_apply_weapon_style(item)
 
 
 func _equip_left(item: EquipmentData) -> void:
@@ -144,35 +120,23 @@ func _spawn(item: EquipmentData, socket: Node3D) -> Node3D:
 	return mesh
 
 
-# ---------- Weapon animation set ----------
+# ---------- Weapon animation style ----------
 
-## Swaps AnimationTree.tree_root to the right-hand item's animation set.
-## Every set uses the same node names, so parameter paths and the one-shot
-## names CombatController fires (Sword_Attack, HeavySwordAttack, ...) are
-## untouched — only the clips behind SwordAttackAnim / HeavySwordAnim differ.
-func _apply_animation_set(item: EquipmentData) -> void:
-	if _animation_tree == null:
+## Hands the equipped item's animation style to the animator, which
+## rebuilds its graph around that class's idle / walk / jog / run /
+## attack / block clips. Any weapon class works because the style is
+## derived from the DS1 wepmotion category when no explicit style is set.
+func _apply_weapon_style(item: EquipmentData) -> void:
+	if _animator == null:
 		return
 
-	var weapon_set: AnimationNodeBlendTree = item.animation_set if item != null else null
-	if weapon_set == null or _animation_tree.tree_root == weapon_set:
-		return
+	var style: WeaponAnimationStyle = null
+	if item != null:
+		style = item.animation_style
+		if style == null and item is WeaponData:
+			style = WeaponAnimationStyle.for_category((item as WeaponData).wepmotion_category)
+		elif style == null and item is ShieldData:
+			style = WeaponAnimationStyle.for_category((item as ShieldData).wepmotion_category)
 
-	# Carry the live values (blend amounts, one-shot states, time scales)
-	# across so a swap can't reset shared state mid-action.
-	var live: Dictionary = {}
-	for parameter in SHARED_PARAMETERS:
-		var value: Variant = _animation_tree.get("parameters/" + parameter)
-		if value != null:
-			live[parameter] = value
-
-	_animation_tree.tree_root = weapon_set
-
-	for parameter in live:
-		_animation_tree.set("parameters/" + parameter, live[parameter])
-
-	# Block pose and shield walk clips are rewritten onto whichever tree is
-	# active, so push them onto the freshly swapped one.
-	var defense := get_node_or_null(^"../PlayerDefense")
-	if defense != null and defense.has_method("refresh_block_animations"):
-		defense.call("refresh_block_animations")
+	if style != null:
+		_animator.apply_weapon_style(style)

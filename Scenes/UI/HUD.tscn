@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bwabh6moswlwi" path="res://Scripts/UI/hud.gd" id="1_omqfp"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/LockOnReticle.tscn" id="2_reticle"]
 [ext_resource type="Script" uid="uid://1wuwmqa7mp6c" path="res://Scripts/UI/EquipmentHUD.gd" id="3_xaom8"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/InteractionPrompt.tscn" id="4_prompt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
 bg_color = Color(0, 0, 0, 0.57254905)
@@ -248,3 +249,6 @@ grow_horizontal = 0
 theme_override_font_sizes/font_size = 12
 text = "test"
 horizontal_alignment = 2
+
+[node name="InteractionPrompt" parent="Root" instance=ExtResource("4_prompt")]
+anchors_preset = -1

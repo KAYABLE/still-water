@@ -1,0 +1,82 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/interaction_prompt.gd" id="1_prompt"]
+[ext_resource type="Script" path="res://addons/input_prompts/action_prompt/action_prompt.gd" id="2_action"]
+
+[node name="InteractionPrompt" type="Control"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -140.0
+offset_right = 340.0
+offset_bottom = -55.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("1_prompt")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 5
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center/Box"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Center/Box/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+mouse_filter = 2
+
+[node name="KeyIcon" type="TextureRect" parent="Center/Box/Panel/Row"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+script = ExtResource("2_action")
+action = "interact"
+icon = 0
+
+[node name="Texts" type="VBoxContainer" parent="Center/Box/Panel/Row"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 1
+mouse_filter = 2
+
+[node name="PromptText" type="Label" parent="Center/Box/Panel/Row/Texts"]
+layout_mode = 2
+theme_type_variation = &"PromptText"
+mouse_filter = 2
+text = ""
+
+[node name="SubText" type="Label" parent="Center/Box/Panel/Row/Texts"]
+layout_mode = 2
+theme_type_variation = &"Hint"
+mouse_filter = 2
+text = "Interact"
+
+[node name="HoldBar" type="ProgressBar" parent="Center/Box"]
+custom_minimum_size = Vector2(260, 6)
+visible = false
+layout_mode = 2
+mouse_filter = 2
+max_value = 100.0
+step = 0.5
+show_percentage = false

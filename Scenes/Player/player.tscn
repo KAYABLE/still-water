@@ -21,6 +21,8 @@
 [ext_resource type="Resource" uid="uid://c75r2415n4j2v" path="res://Items/Resources/Shields/test_round_shield.tres" id="17_rshield"]
 [ext_resource type="Script" uid="uid://cpkpofkwo4vbf" path="res://Scripts/Player/player_defense.gd" id="18_hnuln"]
 [ext_resource type="Script" uid="uid://ddpdfe0mpsrp3" path="res://Scripts/Inventory/inventory.gd" id="19_inv"]
+[ext_resource type="Script" uid="uid://bl6vdrjwgstbd" path="res://Scripts/Player/player_interactor.gd" id="20_inter"]
+[ext_resource type="Script" uid="uid://cium3mq536h8q" path="res://Scripts/Player/player_animator.gd" id="21_anim"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g4v7s"]
 radius = 0.49658203
@@ -94,3 +96,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -4.5)
 
 [node name="PlayerDefense" type="Node" parent="." unique_id=546146234]
 script = ExtResource("18_hnuln")
+
+[node name="Animator" type="Node" parent="." unique_id=1547783210]
+script = ExtResource("21_anim")
+
+[node name="PlayerInteractor" type="Node" parent="." unique_id=1555182643]
+script = ExtResource("20_inter")

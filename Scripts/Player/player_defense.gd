@@ -1,32 +1,19 @@
 extends Node
 
 # ==================================================
-# PLAYER DEFENSE (SHIELD BLOCK)
+# PLAYER DEFENSE (SHIELD BLOCK / PARRY)
 #
 # Receives hits routed from the player's Hurtbox
 # (see Hurtbox.apply_hit -> receive_hit). Decides
 # full damage vs. blocked vs. guard break.
+#
+# Animation is owned by PlayerAnimator: this script only
+# tells it "blocking on/off", which shield is equipped
+# and "parry now". The animator picks the matching pose
+# (normal shield, greatshield, or the a15 Two-Handed
+# Shield set when the shield is held in the right hand /
+# two-handed) from the weapon style.
 # ==================================================
-
-# Direction order of the 8 outer points of the ShieldLocomotion
-# blend space, which is also the clip order of a walk set
-# (forward, back, left, right, then the four diagonals).
-const BLOCK_WALK_DIRS: Array[Vector2] = [
-	Vector2(0.0, 1.0),
-	Vector2(0.0, -1.0),
-	Vector2(-1.0, 0.0),
-	Vector2(1.0, 0.0),
-	Vector2(-0.7071, 0.7071),
-	Vector2(0.7071, 0.7071),
-	Vector2(-0.7071, -0.7071),
-	Vector2(0.7071, -0.7071),
-]
-
-# First AnimID of every walk set: light 200, medium 300,
-# heavy 310. Only the light set has diagonal clips.
-const BLOCK_WALK_BASES: Array[int] = [200, 300, 310]
-const BLOCK_WALK_LIGHT_BASE: int = 200
-const BLOCK_WALK_DIAGONAL_BASE: int = 204
 
 signal block_state_changed(is_blocking: bool)
 signal blocked(amount: float)
@@ -37,7 +24,8 @@ signal guard_broken
 @export var stamina_path: NodePath = ^"../PlayerStamina"
 @export var shield_path: NodePath = ^"../Model/UAL1_Standard/Armature/GeneralSkeleton/LeftHandAttachment/TestSheild"
 @export var equipment_visual_path: NodePath = ^"../EquipmentVisualController"
-@export var animation_tree_path: NodePath = ^"../Model/UAL1_Standard/AnimationTree"
+@export var equipment_controller_path: NodePath = ^"../EquipmentController"
+@export var animator_path: NodePath = ^"../Animator"
 
 @export var block_action: StringName = &"leftAttack"
 @export var block_arc_deg: float = 120.0
@@ -46,39 +34,11 @@ signal guard_broken
 ## and only the legs animate through the 8-way blend space.
 @export var block_move_speed_multiplier: float = 0.5
 @export var guard_break_stagger_time: float = 0.5
-@export var shield_blend_time: float = 0.15
-
-@export_group("Block Animations")
-
-## Idle blocking pose. Feeds the center of the ShieldLocomotion
-## 8-way blend space and the upper-body Sword_Idle blend.
-## Each entry must start with the clip id (e.g. "a00_0001 ...");
-## add a line here to expose another clip from the library.
-@export_enum(
-	"a00_0005 Shield block",
-	"a00_0001 Blocking with shield",
-	"a00_0003 Blocking with greatshield",
-	"a02_0001 Shield guard (set a02)",
-	"a03_0001 Shield guard (set a03)",
-	"a10_0001 Greatshield guard (set a10)",
-	"a12_0001 Greatshield guard (set a12)",
-	"a13_0001 Greatshield guard (set a13)",
-	"a15_0001 Shield guard (set a15)"
-)
-var block_idle_animation: String = "a00_0005 Shield block"
-
-## Walk clips used while blocking and moving (ShieldLocomotion).
-## The medium and heavy sets only ship the four straight
-## directions, so their diagonals fall back to the light set.
-@export_enum(
-	"Light (a00_02xx full 8-way):0",
-	"Medium (a00_03xx):1",
-	"Heavy (a00_031x):2"
-)
-var block_walk_set: int = 0
 
 @export_group("Parry")
-@export var parry_window_duration: float = 0.18
+## Fraction of the parry clip during which an incoming hit is parried.
+@export_range(0.05, 1.0) var parry_window_ratio: float = 0.45
+@export var parry_min_window: float = 0.12
 @export var parry_cooldown: float = 0.4
 
 var player: Node3D
@@ -86,20 +46,15 @@ var model: Node3D
 var health: Node
 var stamina: Node
 var shield: Node
-var animation_tree: AnimationTree
+var animator: PlayerAnimator
+var equipment_controller: Node
+var equipment_visual: Node
 
 var blocking: bool = false
 var parrying: bool = false
 var stagger_timer: float = 0.0
 var parry_timer: float = 0.0
 var parry_cooldown_timer: float = 0.0
-var shield_blend: float = 0.0
-
-# Cached short clip id -> full clip name map for the player's
-# AnimationPlayer, built the first time a clip has to be resolved.
-var _clip_lookup: Dictionary = {}
-var _applied_idle: String = ""
-var _applied_walk_set: int = -1
 
 
 func _ready() -> void:
@@ -107,17 +62,18 @@ func _ready() -> void:
 	health = get_node_or_null(health_path)
 	stamina = get_node_or_null(stamina_path)
 	shield = get_node_or_null(shield_path)
-	animation_tree = get_node_or_null(animation_tree_path)
+	animator = get_node_or_null(animator_path) as PlayerAnimator
+	equipment_controller = get_node_or_null(equipment_controller_path)
+	equipment_visual = get_node_or_null(equipment_visual_path)
 
 	if player != null:
 		model = player.get_node_or_null("Model")
 
-	_apply_block_animations()
+	_push_shield_state()
 
 
 func _process(delta: float) -> void:
-	_update_shield_blend(delta)
-	_apply_block_animations_if_changed()
+	_push_shield_state()
 
 	if stagger_timer > 0.0:
 		stagger_timer = maxf(0.0, stagger_timer - delta)
@@ -133,9 +89,6 @@ func _process(delta: float) -> void:
 			parrying = false
 			# Release the shield after a parry so it doesn't stay active.
 			set_blocking(false)
-			shield_blend = 0.0
-			if animation_tree:
-				animation_tree.set("parameters/ShieldMode/blend_amount", 0.0)
 
 	if parry_cooldown_timer > 0.0:
 		parry_cooldown_timer = maxf(0.0, parry_cooldown_timer - delta)
@@ -148,16 +101,23 @@ func _process(delta: float) -> void:
 		stamina == null or float(stamina.get("stamina")) > 0.0
 	)
 
+	# Two-handing a weapon puts the shield away: no block and no parry
+	# until it is lowered again. Two-handing a shield still blocks.
+	if animator != null and animator.is_two_handed() and not _right_hand_is_shield():
+		set_blocking(false)
+		return
+
 	# Parry: Shift + RMB press fires the parry oneshot animation.
 	if rmb_just_pressed and is_shift and parry_cooldown_timer <= 0.0 and not parrying:
-		parrying = true
-		parry_timer = parry_window_duration
-		parry_cooldown_timer = parry_window_duration + parry_cooldown
+		if animator != null and animator.can_parry():
+			parrying = true
+			parry_cooldown_timer = parry_window_ratio + parry_cooldown
 
-		if player != null:
-			player.play_oneshot(&"ShieldParryShot")
+			var clip_length: float = animator.play_parry()
+			parry_timer = maxf(parry_min_window, clip_length * parry_window_ratio)
 
-		print("PARRY")
+			print("PARRY")
+			return
 
 	# Blocking is ONLY active when RMB is held and Shift is NOT held.
 	# While parrying, do not re-engage block so the parry animation isn't cut.
@@ -228,9 +188,15 @@ func receive_hit(amount: float, source: Node = null) -> void:
 		return
 
 	# Shield pushed back: play the block-hit reaction when stamina is reduced.
-	_play_hit_reaction(amount, source, true)
+	_play_hit_reaction(source, true)
 
 	blocked.emit(amount)
+
+
+func _right_hand_is_shield() -> bool:
+	if equipment_controller == null or not equipment_controller.has_method("get_active_right"):
+		return false
+	return equipment_controller.get_active_right() is ShieldData
 
 
 func _get_attacker_from_source(source: Node3D) -> Node:
@@ -245,23 +211,60 @@ func _get_attacker_from_source(source: Node3D) -> Node:
 
 
 # ==================================================
+# SHIELD STATE -> ANIMATOR
+# ==================================================
+
+## Tells the animator which block set to use: a greatshield pose, the
+## normal shield pose, or the a15 Two-Handed Shield set when the shield
+## is in the right hand / two-handed.
+func _push_shield_state() -> void:
+	if animator == null or equipment_controller == null:
+		return
+	if not equipment_controller.has_method("get_active_left"):
+		return
+
+	var shield_item: Resource = equipment_controller.get_active_left()
+	var right_handed := false
+
+	# A shield equipped in the right hand is a right-handed block.
+	if equipment_controller.has_method("get_active_right"):
+		var right_item: Resource = equipment_controller.get_active_right()
+		if right_item is ShieldData:
+			shield_item = right_item
+			right_handed = true
+
+	if not (shield_item is ShieldData):
+		# No shield equipped: the shield-specific block and parry sets
+		# are unavailable.
+		animator.set_shield_state(false, false, false)
+		return
+
+	var shield_data := shield_item as ShieldData
+	animator.set_shield_state(
+		shield_data.wepmotion_category == 47,
+		shield_data.can_parry,
+		right_handed
+	)
+
+
+# ==================================================
 # INTERNAL
 # ==================================================
 
 ## Plays a hit-reaction one-shot based on damage type and direction.
 ## - blocking=true  : shield push-back (a00_0146)
 ## - blocking=false : full-damage reaction (a00_2003 family, directional)
-func _play_hit_reaction(amount: float, source: Node = null, blocking: bool = false) -> void:
-	if player == null:
+func _play_hit_reaction(source: Node = null, blocking: bool = false) -> void:
+	if animator == null:
 		return
 
 	if blocking:
 		# Shield pushed back by the hit.
-		player.play_oneshot(&"HitReactBlock")
+		animator.play_oneshot(&"HitReactBlock")
 		return
 
 	# Full-damage hit: pick direction based on where the hit came from.
-	var hit_clip: StringName = &"HitReact"
+	var hit_clip: StringName = &"HitReactFront"
 
 	if source != null and is_instance_valid(source) and model != null:
 		var source_3d := source as Node3D
@@ -279,29 +282,15 @@ func _play_hit_reaction(amount: float, source: Node = null, blocking: bool = fal
 					var side := forward.cross(to_src).y
 
 					if dot > 0.7:
-						# Hit from front.
 						hit_clip = &"HitReactFront"
 					elif dot < -0.7:
-						# Hit from behind.
 						hit_clip = &"HitReactBack"
 					elif side > 0.0:
-						# Hit from left.
 						hit_clip = &"HitReactLeft"
 					else:
-						# Hit from right.
 						hit_clip = &"HitReactRight"
 
-	player.play_oneshot(hit_clip)
-
-# The shield is whatever EquipmentVisualController currently holds in
-# the left hand; fall back to a statically placed shield if present.
-func _resolve_shield() -> Node:
-	var visual := get_node_or_null(equipment_visual_path)
-	if visual != null and visual.has_method("get_current_left_mesh"):
-		var mesh: Node = visual.get_current_left_mesh()
-		if mesh != null:
-			return mesh
-	return shield
+	animator.play_oneshot(hit_clip)
 
 
 func set_blocking(value: bool) -> void:
@@ -314,200 +303,21 @@ func set_blocking(value: bool) -> void:
 	if active_shield != null and active_shield.has_method("set_blocking"):
 		active_shield.call("set_blocking", value)
 
-	if animation_tree:
-		animation_tree.set("parameters/Sword_Idle/blend_amount", 1.0 if value else 0.0)
+	if animator != null:
+		animator.set_blocking(value)
 
 	if value:
 		block_state_changed.emit(value)
 
 
-func _update_shield_blend(delta: float) -> void:
-	# Crossfade between normal locomotion (0) and the 8-way
-	# shield locomotion blend space (1). Runs every frame so it
-	# also finishes while staggered (block already released).
-	if animation_tree == null:
-		return
-
-	var target := 1.0 if blocking else 0.0
-
-	if absf(shield_blend - target) < 0.001:
-		if shield_blend != target:
-			shield_blend = target
-			animation_tree.set("parameters/ShieldMode/blend_amount", shield_blend)
-		return
-
-	shield_blend = move_toward(
-		shield_blend,
-		target,
-		delta / maxf(shield_blend_time, 0.001)
-	)
-	animation_tree.set("parameters/ShieldMode/blend_amount", shield_blend)
-
-
-# ==================================================
-# BLOCK ANIMATION SELECTION
-# ==================================================
-# Rewrites the animation referenced by the blend tree nodes so
-# the inspector dropdowns pick the block pose and the walk set.
-# Applied on ready and again whenever a dropdown changes, which
-# also makes it possible to preview changes while playing.
-
-## Public entry point for the equipment system: re-applies the block pose
-## and shield walk clips after the player's blend tree was swapped to a
-## different weapon animation set.
-func refresh_block_animations() -> void:
-	_apply_block_animations()
-
-
-func _apply_block_animations_if_changed() -> void:
-	if (
-		block_idle_animation == _applied_idle
-		and block_walk_set == _applied_walk_set
-	):
-		return
-
-	_apply_block_animations()
-
-
-func _apply_block_animations() -> void:
-	if animation_tree == null:
-		return
-
-	var blend_tree := animation_tree.tree_root as AnimationNodeBlendTree
-	if blend_tree == null:
-		return
-
-	_applied_idle = block_idle_animation
-	_applied_walk_set = block_walk_set
-
-	var idle_clip := _resolve_clip(block_idle_animation)
-
-	if idle_clip == &"":
-		push_warning(
-			"PlayerDefense: block idle animation '%s' not found in the AnimationPlayer"
-			% block_idle_animation
-		)
-	else:
-		# Upper-body block pose (Sword_Idle blend).
-		var upper_body := blend_tree.get_node(&"SwordIdleAnim") as AnimationNodeAnimation
-		if upper_body != null:
-			upper_body.animation = idle_clip
-
-	var shield_space := blend_tree.get_node(&"ShieldLocomotion") as AnimationNodeBlendSpace2D
-	if shield_space == null:
-		return
-
-	var walk_base: int = BLOCK_WALK_BASES[
-		clampi(block_walk_set, 0, BLOCK_WALK_BASES.size() - 1)
-	]
-
-	for i in shield_space.get_blend_point_count():
-		var pos: Vector2 = shield_space.get_blend_point_position(i)
-		var clip: StringName
-
-		if pos.length_squared() < 0.0001:
-			# Center point: standing still while blocking. An
-			# unresolved idle already warned above.
-			clip = idle_clip
-		else:
-			var walk_id := _walk_clip_id(pos, walk_base)
-			clip = _resolve_clip(walk_id)
-
-			if clip == &"":
-				push_warning(
-					"PlayerDefense: walk clip '%s' not found in the AnimationPlayer"
-					% _walk_clip_id(pos, walk_base)
-				)
-				continue
-
-		if clip == &"":
-			continue
-
-		var point := shield_space.get_blend_point_node(i) as AnimationNodeAnimation
-		if point != null:
-			point.animation = clip
-
-
-func _walk_clip_id(pos: Vector2, walk_base: int) -> String:
-	var direction := pos.normalized()
-	var best := 0
-	var best_dot := -2.0
-
-	for i in BLOCK_WALK_DIRS.size():
-		var d := direction.dot(BLOCK_WALK_DIRS[i])
-		if d > best_dot:
-			best_dot = d
-			best = i
-
-	var anim_id: int
-	if best < 4 or walk_base == BLOCK_WALK_LIGHT_BASE:
-		anim_id = walk_base + best
-	else:
-		# The medium/heavy sets only have straight directions,
-		# so their diagonals come from the light set.
-		anim_id = BLOCK_WALK_DIAGONAL_BASE + (best - 4)
-
-	return "a00_%04d" % anim_id
-
-
-func _resolve_clip(clip_id: String) -> StringName:
-	var trimmed := clip_id.strip_edges()
-	if trimmed.is_empty():
-		return &""
-
-	if _clip_lookup.is_empty():
-		_build_clip_lookup()
-
-	if _clip_lookup.has(trimmed):
-		return _clip_lookup[trimmed]
-
-	# Tolerate dropdown labels such as "a00_0001 Blocking with shield".
-	var first_word := trimmed.split(" ")[0]
-	if _clip_lookup.has(first_word):
-		return _clip_lookup[first_word]
-
-	var player_anim := _get_animation_player()
-	if player_anim != null and player_anim.has_animation(trimmed):
-		return StringName(trimmed)
-
-	return &""
-
-
-func _build_clip_lookup() -> void:
-	_clip_lookup.clear()
-
-	var player_anim := _get_animation_player()
-	if player_anim == null:
-		return
-
-	for full_name in player_anim.get_animation_list():
-		var full := String(full_name)
-		var short := full.get_file()        # drops the library folder
-		var parts := short.split("|")       # "DS1|c0000|a00_0001"
-		# Key on the bare id so a descriptive name such as
-		# "a00_0200 Walk forward" still matches the ids that
-		# _walk_clip_id produces.
-		var short_id := parts[parts.size() - 1].split(" ")[0]
-
-		if not _clip_lookup.has(short_id):
-			_clip_lookup[short_id] = full
-
-
-func _get_animation_player() -> AnimationPlayer:
-	if animation_tree != null:
-		var anim_path: NodePath = animation_tree.anim_player
-
-		if not anim_path.is_empty():
-			var found := animation_tree.get_node_or_null(anim_path) as AnimationPlayer
-			if found != null:
-				return found
-
-	if player != null:
-		return player.get_node_or_null(
-			"Model/UAL1_Standard/AnimationPlayer"
-		) as AnimationPlayer
-
-	return null
+# The shield is whatever EquipmentVisualController currently holds in
+# the left hand; fall back to a statically placed shield if present.
+func _resolve_shield() -> Node:
+	if equipment_visual != null and equipment_visual.has_method("get_current_left_mesh"):
+		var mesh: Node = equipment_visual.get_current_left_mesh()
+		if mesh != null:
+			return mesh
+	return shield
 
 
 func _is_source_in_front(source: Node3D) -> bool:
@@ -532,9 +342,16 @@ func _is_source_in_front(source: Node3D) -> bool:
 	return forward.normalized().dot(to_source.normalized()) >= threshold
 
 
-func _take_full_damage(amount: float, source: Node = null) -> void:
-	# Play the full-damage hit reaction (a00_2003 family) based on hit direction.
-	_play_hit_reaction(amount, source, false)
+func _take_full_damage(
+	amount: float,
+	source: Node = null,
+	play_reaction: bool = true
+) -> void:
+	# Play the full-damage hit reaction (a00_2003 family) based on hit
+	# direction. Guard break skips it because it already fired its own,
+	# heavier reaction and must not have it overridden.
+	if play_reaction:
+		_play_hit_reaction(source, false)
 
 	if health != null and health.has_method("take_damage"):
 		health.call("take_damage", amount)
@@ -550,8 +367,9 @@ func _guard_break(amount: float) -> void:
 
 	guard_broken.emit()
 
-	# Guard-break hit reaction (heavier stumble).
-	if player != null:
-		player.play_oneshot(&"HitReactGuardBreak")
+	# Guard-break hit reaction (heavier stumble). Damage is applied
+	# without a second reaction so this pose is not overridden.
+	if animator != null:
+		animator.play_oneshot(&"HitReactGuardBreak")
 
-	_take_full_damage(amount)
+	_take_full_damage(amount, null, false)
