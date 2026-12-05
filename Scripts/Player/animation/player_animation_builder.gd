@@ -124,12 +124,15 @@ static func build(
 	var locomotion := AnimationNodeBlendSpace1D.new()
 	locomotion.min_space = 0.0
 	locomotion.max_space = 10.0
-	_add_point(locomotion, _anim(anim_player, style.idle_clip(two_handed)), 0.0, "Idle")
-	_add_point(locomotion, _anim(anim_player, style.jog_clip(two_handed)), 5.0, "Jog")
-	_add_point(locomotion, _anim(anim_player, style.run_clip(two_handed)), 8.0, "Run")
+	_add_point(locomotion, _anim_loop(anim_player, style.idle_clip(two_handed)), 0.0, "Idle")
+	_add_point(locomotion, _anim_loop(anim_player, style.jog_clip(two_handed)), 5.0, "Jog")
+	_add_point(locomotion, _anim_loop(anim_player, style.run_clip(two_handed)), 8.0, "Run")
 	tree.add_node(&"Locomotion", locomotion, Vector2(-660, 180))
 
-	# ---------- Locked-on 8-way walk ----------
+	# ---------- Locked-on 8-way locomotion ----------
+	# DS1 only authors one jog clip (forward), so the forward point uses
+	# it and the other directions keep their directional walk clips.
+	# PlayerAnimator time-scales each point to the lock-on pace.
 	var strafe := AnimationNodeBlendSpace2D.new()
 	strafe.min_space = Vector2(-1, -1)
 	strafe.max_space = Vector2(1, 1)
@@ -137,12 +140,18 @@ static func build(
 		var clip: StringName
 		if i == 0:
 			clip = style.idle_clip(two_handed)
+		elif i == 1:
+			clip = _pick(anim_player, [
+				style.jog_clip(two_handed),
+				style.walk_clip(0, two_handed),
+				_fallback_walk(0),
+			])
 		else:
 			clip = _pick(anim_player, [
 				style.walk_clip(i - 1, two_handed),
 				_fallback_walk(i - 1),
 			])
-		_add_point_2d(strafe, _anim(anim_player, clip), WALK_POINTS[i], WALK_POINT_NAMES[i])
+		_add_point_2d(strafe, _anim_loop(anim_player, clip), WALK_POINTS[i], WALK_POINT_NAMES[i])
 	tree.add_node(&"StrafeLocomotion", strafe, Vector2(-980, 360))
 
 	# ---------- Shield locomotion ----------
@@ -158,7 +167,7 @@ static func build(
 				style.block_walk_clip(i - 1, two_handed_shield),
 				_fallback_walk(i - 1),
 			])
-		_add_point_2d(shield_space, _anim(anim_player, clip), WALK_POINTS[i], WALK_POINT_NAMES[i])
+		_add_point_2d(shield_space, _anim_loop(anim_player, clip), WALK_POINTS[i], WALK_POINT_NAMES[i])
 	tree.add_node(&"ShieldLocomotion", shield_space, Vector2(-600, 600))
 
 	var shield_mode := AnimationNodeBlend2.new()
@@ -176,22 +185,24 @@ static func build(
 	tree.add_node(&"Backstep", _anim(anim_player, _pick(anim_player, [_short(BACKSTEP_CLIP)])), Vector2(-740, 1040))
 
 	var roll_shot := AnimationNodeOneShot.new()
-	roll_shot.fadeout_time = 0.1
+	# The fade starts this many seconds before the clip ends, so the body is
+	# already back on locomotion when the capsule regains movement control.
+	roll_shot.fadeout_time = 0.18
 	tree.add_node(&"RollShot", roll_shot, Vector2(-80, 140))
 	tree.connect_node(&"RollShot", 0, &"LockOnMode")
 	tree.connect_node(&"RollShot", 1, &"Roll")
 
 	var backstep_shot := AnimationNodeOneShot.new()
-	backstep_shot.fadeout_time = 0.1
+	backstep_shot.fadeout_time = 0.18
 	tree.add_node(&"BackstepShot", backstep_shot, Vector2(240, 140))
 	tree.connect_node(&"BackstepShot", 0, &"RollShot")
 	tree.connect_node(&"BackstepShot", 1, &"Backstep")
 
 	# ---------- Upper-body block pose ----------
-	var sword_idle_anim := _anim(
-		anim_player,
-		style.block_idle_clip(greatshield_block, two_handed_shield)
-	)
+	var sword_idle_anim := _anim_loop(
+	anim_player,
+	style.block_idle_clip(greatshield_block, two_handed_shield)
+)
 	tree.add_node(&"SwordIdleAnim", sword_idle_anim, Vector2(-40, 700))
 
 	var sword_idle := AnimationNodeBlend2.new()
@@ -251,7 +262,9 @@ static func build(
 
 		var shot := AnimationNodeOneShot.new()
 		shot.fadein_time = 0.05
-		shot.fadeout_time = 0.1
+		# Blend out before the clip ends so the hit pose never lingers
+		# while the player is allowed to move again.
+		shot.fadeout_time = 0.16
 		tree.add_node(node_name, shot, Vector2(2440, 160))
 		tree.connect_node(node_name, 0, previous)
 		tree.connect_node(node_name, 1, node_name + "Anim")
@@ -312,6 +325,15 @@ static func resolve(anim_player: AnimationPlayer, clip: StringName) -> StringNam
 static func _anim(anim_player: AnimationPlayer, clip: StringName) -> AnimationNodeAnimation:
 	var node := AnimationNodeAnimation.new()
 	node.animation = _clip(anim_player, clip)
+	return node
+
+
+## Locomotion clips must loop: the import only marks the walk/jog/run clips
+## as looping, so the idle clips would otherwise play once and freeze on
+## their last frame (which reads as an awkward held pose after an action).
+static func _anim_loop(anim_player: AnimationPlayer, clip: StringName) -> AnimationNodeAnimation:
+	var node := _anim(anim_player, clip)
+	node.loop_mode = Animation.LOOP_LINEAR
 	return node
 
 

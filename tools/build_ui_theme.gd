@@ -64,7 +64,9 @@ func _run() -> int:
 	if not check.has_color("font_color", "PromptText"):
 		push_error("UI THEME: PromptText variation missing")
 		return 1
-	if check.get_color("font_color", "PromptText") != Color(0.922, 0.886, 0.816):
+	# Compare against the palette itself, not a copied literal: the
+	# whole point of this script is that UIStyle is the only source.
+	if check.get_color("font_color", "PromptText") != ui_style.IVORY:
 		push_error("UI THEME: PromptText color did not round-trip")
 		return 1
 	if not check.has_color("font_color", "Button"):

@@ -47,3 +47,10 @@ func restore(amount: float) -> void:
 
 	stamina = minf(stamina + amount, max_stamina)
 	stamina_changed.emit(stamina, max_stamina)
+
+
+## Exact value, used when loading a save.
+func restore_to(value: float) -> void:
+	stamina = clampf(value, 0.0, max_stamina)
+	regen_timer = 0.0
+	stamina_changed.emit(stamina, max_stamina)

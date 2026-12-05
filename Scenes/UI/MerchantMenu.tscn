@@ -1,0 +1,213 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/merchant_menu.gd" id="1_merchant"]
+[ext_resource type="Script" path="res://Scripts/UI/gothic_frame.gd" id="2_gothic"]
+
+[node name="MerchantMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 5
+script = ExtResource("1_merchant")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Frame" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 32.0
+offset_top = -300.0
+offset_right = 460.0
+offset_bottom = 300.0
+grow_vertical = 2
+
+[node name="GothicFrame" type="Control" parent="Root/Frame"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_gothic")
+
+[node name="Margin" type="MarginContainer" parent="Root/Frame"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Root/Frame/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Frame/Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"SectionHeader"
+text = "Merchant"
+
+[node name="Pearls" type="Label" parent="Root/Frame/Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"Body"
+text = "Pearls  0"
+
+[node name="Divider" type="ColorRect" parent="Root/Frame/Margin/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.141, 0.22, 0.29, 1)
+
+[node name="Content" type="VBoxContainer" parent="Root/Frame/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="MenuView" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="BuyButton" type="Button" parent="Root/Frame/Margin/VBox/Content/MenuView"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+alignment = 0
+text = "Buy"
+
+[node name="SellButton" type="Button" parent="Root/Frame/Margin/VBox/Content/MenuView"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+alignment = 0
+text = "Sell"
+
+[node name="ReinforceButton" type="Button" parent="Root/Frame/Margin/VBox/Content/MenuView"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+alignment = 0
+text = "Reinforce weapon"
+
+[node name="UpgradeButton" type="Button" parent="Root/Frame/Margin/VBox/Content/MenuView"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+alignment = 0
+text = "Upgrade weapon"
+
+[node name="TalkButton" type="Button" parent="Root/Frame/Margin/VBox/Content/MenuView"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+alignment = 0
+text = "Talk"
+
+[node name="LeaveButton" type="Button" parent="Root/Frame/Margin/VBox/Content/MenuView"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+alignment = 0
+text = "Leave"
+
+[node name="BuyView" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Frame/Margin/VBox/Content/BuyView"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/BuyView/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BackButton" type="Button" parent="Root/Frame/Margin/VBox/Content/BuyView"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Back"
+
+[node name="SellView" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Frame/Margin/VBox/Content/SellView"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/SellView/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BackButton" type="Button" parent="Root/Frame/Margin/VBox/Content/SellView"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Back"
+
+[node name="SmithView" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="SmithTitle" type="Label" parent="Root/Frame/Margin/VBox/Content/SmithView"]
+layout_mode = 2
+theme_type_variation = &"Body"
+text = "Reinforce weapon"
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Frame/Margin/VBox/Content/SmithView"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/SmithView/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BackButton" type="Button" parent="Root/Frame/Margin/VBox/Content/SmithView"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Back"
+
+[node name="TalkView" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Speaker" type="Label" parent="Root/Frame/Margin/VBox/Content/TalkView"]
+layout_mode = 2
+theme_type_variation = &"SectionHeader"
+text = "Merchant"
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Frame/Margin/VBox/Content/TalkView"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Text" type="Label" parent="Root/Frame/Margin/VBox/Content/TalkView/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Body"
+autowrap_mode = 3
+text = ""
+
+[node name="NextButton" type="Button" parent="Root/Frame/Margin/VBox/Content/TalkView"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Continue"
+
+[node name="BackButton" type="Button" parent="Root/Frame/Margin/VBox/Content/TalkView"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Back"
+
+[node name="Hint" type="Label" parent="Root/Frame/Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"Hint"
+text = "Esc — back / leave"
+horizontal_alignment = 2

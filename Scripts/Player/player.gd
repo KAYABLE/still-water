@@ -9,8 +9,10 @@ extends CharacterBody3D
 # - hold dodge (Space) while moving to sprint, with stamina drain;
 # - tap dodge while moving to roll, while standing still to backstep;
 # - a short invulnerability window during both dodges;
-# - lock-on makes the body face the target and strafes 8 ways at walk
-#   speed, so the legs match the movement instead of sliding;
+# - hits play an in-place reaction that roots the body (and can be
+#   rolled out of);
+# - lock-on makes the body face the target and strafes 8 ways at jog
+#   speed, with the strafe clips time-scaled so the legs keep up;
 # - full-body actions (attacks, hit reactions) root the capsule;
 # - dodge timing is read from the DS1 clips, not guessed.
 #
@@ -32,8 +34,12 @@ const PlayerAnimatorScript = preload("res://Scripts/Player/player_animator.gd")
 @export_group("Movement")
 @export var jog_speed: float = 5.0
 @export var sprint_speed: float = 8.0
-## Locked-on movement and shield walking use the original DS1 walk pace.
+## Shield walking uses the original DS1 walk pace.
 @export var walk_speed: float = 2.5
+## Locked-on movement keeps the jog pace instead of dropping to a walk,
+## so circling an enemy never feels sluggish. The strafe clips are
+## time-scaled by this ratio in PlayerAnimator to keep the feet in sync.
+@export var lock_on_speed: float = 6.0
 @export var acceleration: float = 18.0
 @export var deceleration: float = 26.0
 @export var turn_speed: float = 14.0
@@ -62,9 +68,17 @@ const PlayerAnimatorScript = preload("res://Scripts/Player/player_animator.gd")
 @export_range(0.0, 1.0) var backstep_iframe_start: float = 0.02
 @export_range(0.0, 1.0) var backstep_iframe_end: float = 0.45
 
-## Stick input inside the last this fraction of a roll hands over to
-## walking, letting a roll flow back into movement.
-@export_range(0.0, 0.5) var roll_cancel_ratio: float = 0.25
+## Fraction of the dodge clip that is the dodge itself. The DS1 roll and
+## backstep clips carry a long stand-up recovery after the body has
+## already settled; playing all of it leaves the model standing while the
+## capsule keeps travelling. Only the moving part is played, and the pose
+## blends into locomotion from there.
+@export_range(0.1, 1.0) var roll_clip_ratio: float = 0.55
+@export_range(0.1, 1.0) var backstep_clip_ratio: float = 0.3
+
+## The dodge one-shot starts fading this long before the action hands
+## movement back, so the pose is on locomotion by the time the capsule is.
+@export var dodge_fade_lead: float = 0.18
 
 ## Clip ids used to read the real animation length at runtime.
 @export var roll_clip_id: String = "a00_0700"
@@ -85,6 +99,10 @@ var gravity: float = float(
 var target_angle: float = 0.0
 var lock_target: Node3D = null
 
+## Set once health reaches zero. Input and every combat system that
+## reads the keyboard directly are switched off in _on_player_died().
+var dead: bool = false
+
 ## Set by scripted movement (walking up to a well). While true WASD and
 ## dodge input are ignored, but gravity, collisions and facing keep
 ## running so the capsule never floats or freezes mid-step.
@@ -98,10 +116,16 @@ var action_direction: Vector3 = Vector3.ZERO
 var action_speed: float = 0.0
 var iframe_start: float = 0.0
 var iframe_end: float = 0.0
+## Guards the early dodge fade so the request is only sent once per dodge.
+var _dodge_fading: bool = false
 
 # ---------- Sprint state ----------
 var is_sprinting: bool = false
 var dodge_hold_time: float = 0.0
+## Set when a sprint drains the stamina bar. Sprinting stays off until
+## the player lets go of the button and presses it again, so an empty
+## bar drops to a jog instead of popping back into a sprint on regen.
+var _sprint_exhausted: bool = false
 
 
 # ==================================================
@@ -110,6 +134,14 @@ var dodge_hold_time: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
+	if player_health != null and player_health.has_signal(&"player_died"):
+		player_health.connect(&"player_died", _on_player_died)
+
+	# Children (Inventory, EquipmentController, health) are ready by now,
+	# so the save manager can restore the run or place a respawn.
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method("register_player"):
+		save_manager.call("register_player", self)
 
 
 func set_lock_target(target: Node3D) -> void:
@@ -193,6 +225,9 @@ func _lock_angle() -> float:
 # ==================================================
 
 func receive_hit(amount: float, source: Node = null) -> void:
+	if dead:
+		return
+
 	# A hit interrupts a dodge. Otherwise the roll/backstep one-shot keeps
 	# steering the capsule while the damage reaction plays on the spot.
 	if current_action != ACTION_NONE:
@@ -204,6 +239,58 @@ func receive_hit(amount: float, source: Node = null) -> void:
 		player_defense.receive_hit(amount, source)
 	elif player_health != null and player_health.has_method("take_damage"):
 		player_health.take_damage(amount)
+
+
+# ==================================================
+# DEATH
+# ==================================================
+
+## Health hit zero: hand the body to the death clip and switch off every
+## system that polls input directly (combat, block, interaction, lock-on),
+## because the controller itself stops reading input once `dead` is set.
+func _on_player_died() -> void:
+	if dead:
+		return
+
+	dead = true
+	current_action = ACTION_NONE
+	action_timer = 0.0
+	is_sprinting = false
+	dodge_hold_time = 0.0
+	_sprint_exhausted = false
+	velocity = Vector3.ZERO
+	lock_target = null
+
+	if hurtbox != null:
+		hurtbox.set_deferred("monitorable", false)
+
+	if player_defense != null:
+		player_defense.call("set_blocking", false)
+		player_defense.set_process(false)
+
+	var combat := get_node_or_null(^"CombatController")
+	if combat != null:
+		combat.set_process(false)
+
+	var equipment := get_node_or_null(^"EquipmentController")
+	if equipment != null:
+		equipment.set_process_unhandled_input(false)
+
+	var interactor := get_node_or_null(^"PlayerInteractor")
+	if interactor != null:
+		interactor.set("busy", true)
+		interactor.set_process_unhandled_input(false)
+		interactor.set_physics_process(false)
+
+	var lock := get_node_or_null(^"LockOn")
+	if lock != null:
+		if lock.has_method("clear_lock"):
+			lock.call("clear_lock")
+		lock.set_process_unhandled_input(false)
+		lock.set_physics_process(false)
+
+	if animator != null:
+		animator.play_death()
 
 
 # ==================================================
@@ -244,9 +331,15 @@ func _process_dodge_input(delta: float, input_dir: Vector2, direction: Vector3) 
 
 	var held := Input.is_action_pressed("sprint_dodge")
 	var released := Input.is_action_just_released("sprint_dodge")
+	var just_pressed := Input.is_action_just_pressed("sprint_dodge")
+	# Captured before this frame's sprint check clears it: letting go of a
+	# sprint must stop the sprint, never turn into a roll.
+	var was_sprinting := is_sprinting
 
-	if Input.is_action_just_pressed("sprint_dodge"):
+	if just_pressed:
 		dodge_hold_time = 0.0
+		# A fresh press is the only way out of the "bar empty" state.
+		_sprint_exhausted = false
 
 	if held:
 		dodge_hold_time += delta
@@ -254,34 +347,62 @@ func _process_dodge_input(delta: float, input_dir: Vector2, direction: Vector3) 
 	var blocking := _is_blocking()
 	var movement_held := input_dir.length() > 0.01
 
+	# Rolling out of a hit must not wait for the release half of the tap:
+	# the hit is already the commitment, so the press itself dodges.
+	if just_pressed and _in_hit_reaction() and current_action == ACTION_NONE:
+		_try_start_dodge(input_dir, direction)
+
 	# Sprint: unlocked only. The locked-on strafe set is a walk, so
 	# sprinting would desync the legs from the capsule.
 	is_sprinting = (
 		held
+		and current_action == ACTION_NONE
 		and dodge_hold_time >= sprint_hold_delay
 		and movement_held
 		and not blocking
 		and not _has_valid_lock_target()
+		and not _sprint_exhausted
 		and _can_afford_sprint()
 	)
 
 	if is_sprinting and player_stamina != null:
 		if not bool(player_stamina.call("spend", sprint_stamina_drain * delta)):
+			# Out of stamina: jog from here, and require a fresh press
+			# before sprinting again even once the bar refills.
 			is_sprinting = false
+			_sprint_exhausted = true
 
 	if released:
-		var was_tap := dodge_hold_time < dodge_tap_time
+		var was_tap := dodge_hold_time < dodge_tap_time and not was_sprinting
 		dodge_hold_time = 0.0
 		is_sprinting = false
+		_sprint_exhausted = false
 
 		if was_tap and current_action == ACTION_NONE:
 			_try_start_dodge(input_dir, direction)
 
 
+func _in_hit_reaction() -> bool:
+	return animator != null and animator.is_hit_reacting()
+
+
 func _try_start_dodge(input_dir: Vector2, direction: Vector3) -> void:
-	# A dodge cannot cancel an attack, parry, swap or damage reaction.
-	if animator != null and animator.is_action_locked():
-		return
+	# A swing can be rolled out of once its active window has started;
+	# the wind-up stays committed. The cancel itself only happens after
+	# the stamina check below, so a failed dodge never eats the attack.
+	var combat := get_node_or_null(^"CombatController")
+	var attack_cancellable: bool = (
+		combat != null
+		and combat.has_method("can_cancel_attack")
+		and bool(combat.call("can_cancel_attack"))
+	)
+
+	# Attacks (other than a cancellable one), parries and swaps stay
+	# committed, but a hit reaction is exactly the moment a dodge should
+	# feel available: rolling out of a hit keeps combat from stun-locking.
+	if animator != null and not attack_cancellable:
+		if animator.is_action_locked() and not animator.is_hit_reacting():
+			return
 
 	if player_defense != null:
 		if bool(player_defense.call("is_staggered")) or bool(player_defense.call("is_parrying")):
@@ -290,10 +411,14 @@ func _try_start_dodge(input_dir: Vector2, direction: Vector3) -> void:
 	if input_dir.length() > 0.01 and direction.length_squared() > 0.001:
 		if not _spend_stamina(roll_stamina_cost):
 			return
+		if attack_cancellable:
+			combat.call("cancel_attack")
 		_start_roll(direction)
 	else:
 		if not _spend_stamina(backstep_stamina_cost):
 			return
+		if attack_cancellable:
+			combat.call("cancel_attack")
 		_start_backstep()
 
 
@@ -322,13 +447,20 @@ func _start_dodge(
 	end_ratio: float
 ) -> void:
 	current_action = action
+	is_sprinting = false
 	action_direction = direction
 	action_duration = maxf(duration, 0.05)
 	action_timer = action_duration
 	action_speed = distance / action_duration
 	iframe_start = start_ratio
 	iframe_end = end_ratio
+	_dodge_fading = false
 	_update_iframes()
+
+	# The roll owns the capsule now; fade any reaction pose out so the
+	# roll starts on its first frame.
+	if animator != null:
+		animator.cancel_hit_reactions()
 
 	play_oneshot(_oneshot_name(action))
 
@@ -343,7 +475,10 @@ func _start_backstep() -> void:
 	if back.length_squared() < 0.0001:
 		return
 
-	var duration := animator.get_clip_length(backstep_clip_id, backstep_fallback_duration)
+	var duration := maxf(
+		animator.get_clip_length(backstep_clip_id, backstep_fallback_duration) * backstep_clip_ratio,
+		0.15
+	)
 	_start_dodge(
 		ACTION_BACKSTEP,
 		back.normalized(),
@@ -359,7 +494,10 @@ func _start_roll(direction: Vector3) -> void:
 	if direction.length_squared() < 0.001:
 		return
 
-	var duration := animator.get_clip_length(roll_clip_id, roll_fallback_duration)
+	var duration := maxf(
+		animator.get_clip_length(roll_clip_id, roll_fallback_duration) * roll_clip_ratio,
+		0.15
+	)
 	_start_dodge(
 		ACTION_ROLL,
 		direction.normalized(),
@@ -372,7 +510,7 @@ func _start_roll(direction: Vector3) -> void:
 
 ## Advances the current dodge. Returns true while the dodge still
 ## controls the capsule, false once it has ended (or was cancelled).
-func _update_action(delta: float, input_dir: Vector2) -> bool:
+func _update_action(delta: float) -> bool:
 	if current_action == ACTION_NONE:
 		return false
 
@@ -380,15 +518,12 @@ func _update_action(delta: float, input_dir: Vector2) -> bool:
 		action_timer = maxf(0.0, action_timer - delta)
 		_update_iframes()
 
-		# Roll cancel: stick input in the final part hands over to movement.
-		if (
-			current_action == ACTION_ROLL
-			and input_dir.length() > 0.01
-			and action_timer <= action_duration * roll_cancel_ratio
-		):
-			_fade_out_oneshot(&"RollShot")
-			_end_action()
-			return false
+		# Hand the tail of the clip back to locomotion before movement
+		# returns, so the body rises into a walk instead of holding the
+		# dodge's stand-up pose while the capsule slides.
+		if not _dodge_fading and action_timer <= dodge_fade_lead:
+			_dodge_fading = true
+			_fade_out_oneshot(_oneshot_name(current_action))
 
 		velocity.x = action_direction.x * action_speed
 		velocity.z = action_direction.z * action_speed
@@ -410,8 +545,14 @@ func _update_iframes() -> void:
 
 
 func _end_action() -> void:
+	var finished := current_action
 	current_action = ACTION_NONE
 	action_timer = 0.0
+	# The dodge clip has finished. Fade its one-shot out explicitly so the
+	# tree is back on locomotion on the same frame movement is handed
+	# back, instead of holding the roll's last pose while the capsule moves.
+	if animator != null and finished != ACTION_NONE:
+		animator.fade_out_oneshot(_oneshot_name(finished))
 	if hurtbox != null:
 		# Deferred: _end_action can run from a hit signal callback, and
 		# changing an Area's monitorable state mid-signal is unsafe.
@@ -425,6 +566,16 @@ func _end_action() -> void:
 # ==================================================
 
 func _physics_process(delta: float) -> void:
+	if dead:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		else:
+			velocity.y = 0.0
+		move_and_slide()
+		return
+
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
@@ -449,7 +600,7 @@ func _physics_process(delta: float) -> void:
 	if not input_locked:
 		_process_dodge_input(delta, input_dir, direction)
 
-	var acting := _update_action(delta, input_dir)
+	var acting := _update_action(delta)
 	_update_facing(direction, blocking, delta)
 	_update_animation_modes(blocking, direction)
 
@@ -469,6 +620,8 @@ func _physics_process(delta: float) -> void:
 			# Dodge still controls its own movement.
 			move_and_slide()
 		else:
+			# Full-body actions (attack, parry, hit reaction) play in
+			# place: the capsule stays put for the whole clip.
 			velocity.x = 0.0
 			velocity.z = 0.0
 			is_sprinting = false
@@ -522,6 +675,11 @@ func _update_facing(direction: Vector3, blocking: bool, delta: float) -> void:
 		model.rotation.y = lerp_angle(model.rotation.y, target_angle, locked_weight)
 		return
 
+	# Attacks and hit reactions own the whole body. Keep the facing they
+	# started with so WASD cannot swivel the character mid-pose.
+	if animator != null and animator.is_action_locked():
+		return
+
 	if current_action == ACTION_BACKSTEP:
 		# Face opposite to travel, which is toward the enemy.
 		target_angle = atan2(action_direction.x, action_direction.z)
@@ -559,7 +717,7 @@ func _current_speed(blocking: bool) -> float:
 	if blocking:
 		return walk_speed * float(player_defense.call("get_block_speed_multiplier"))
 	if _has_valid_lock_target():
-		return walk_speed
+		return lock_on_speed
 	if is_sprinting:
 		return sprint_speed
 	return jog_speed

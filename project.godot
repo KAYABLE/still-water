@@ -18,6 +18,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 PromptManager="*uid://hqhrmbm3lf7v"
+QuestLog="*res://Scripts/Quests/quest_log.gd"
+SaveManager="*res://Scripts/Save/save_manager.gd"
 MCPRuntimeBridge="*res://addons/godot_mcp/services/mcp_runtime_bridge.gd"
 MCPInputBridge="*res://addons/godot_mcp/services/mcp_input_bridge.gd"
 MCPScreenshotBridge="*res://addons/godot_mcp/services/mcp_screenshot_bridge.gd"
@@ -29,7 +31,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/copy_all_errors/plugin.cfg", "res://addons/godot_mcp/plugin.cfg", "res://addons/icon_explorer/plugin.cfg", "res://addons/input_prompts/plugin.cfg", "res://addons/shader-previewer/plugin.cfg")
+enabled=PackedStringArray("res://addons/copy_all_errors/plugin.cfg", "res://addons/godot_mcp/plugin.cfg", "res://addons/icon_explorer/plugin.cfg", "res://addons/input_prompts/plugin.cfg", "res://addons/shader-previewer/plugin.cfg", "res://addons/stillwater_workshop/plugin.cfg")
 
 [gui]
 

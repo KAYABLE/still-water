@@ -7,6 +7,14 @@
 [ext_resource type="Script" path="res://Scripts/Interaction/well_zone.gd" id="4_zone"]
 [ext_resource type="Script" path="res://Scripts/Interaction/interactable.gd" id="5_interactable"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/RestMenu.tscn" id="6_rest"]
+[ext_resource type="PackedScene" path="res://Scenes/NPC/NPC.tscn" id="7_npc"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/DialogueBox.tscn" id="8_dialogue"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/MerchantMenu.tscn" id="9_merchant"]
+[ext_resource type="Script" path="res://Scripts/NPC/merchant_offer.gd" id="10_offer"]
+[ext_resource type="Resource" path="res://Items/Resources/Weapons/test_sword.tres" id="11_sword"]
+[ext_resource type="Resource" path="res://Items/Resources/Consumables/test_flask.tres" id="12_flask"]
+[ext_resource type="PackedScene" path="res://Scenes/NPC/HostileNPC.tscn" id="13_hostile"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/DeathScreen.tscn" id="14_death"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_57qmd"]
 
@@ -43,6 +51,16 @@ rings = 1
 [sub_resource type="SphereShape3D" id="SphereShape_test_well"]
 radius = 3.5
 
+[sub_resource type="Resource" id="Offer_sword"]
+script = ExtResource("10_offer")
+item = ExtResource("11_sword")
+price = 300
+
+[sub_resource type="Resource" id="Offer_flask"]
+script = ExtResource("10_offer")
+item = ExtResource("12_flask")
+price = 60
+
 [node name="Test_Map" type="Node3D" unique_id=1602831923]
 
 [node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=649109583]
@@ -67,6 +85,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8964334, 1.1489189, -6.3088
 [node name="InventoryMenu" parent="." instance=ExtResource("3_invmenu")]
 
 [node name="RestMenu" parent="." instance=ExtResource("6_rest")]
+
+[node name="DialogueBox" parent="." instance=ExtResource("8_dialogue")]
+
+[node name="MerchantMenu" parent="." instance=ExtResource("9_merchant")]
+
+[node name="DeathScreen" parent="." instance=ExtResource("14_death")]
+
+[node name="StoryNPC" parent="." instance=ExtResource("7_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.15, 2.4)
+display_name = "Wanderer"
+kind = 0
+dialogue_lines = Array[String](["Another one crawls out of the ash. Sit with me a while.", "The well to the east still remembers how to mend a body.", "Rest there, and the dead will be put back where they belong.", "When the fires dim, look for me. I will have more to say."])
+
+[node name="MerchantNPC" parent="." instance=ExtResource("7_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.15, 2.4)
+display_name = "Merchant"
+kind = 1
+is_blacksmith = true
+dialogue_lines = Array[String](["Steel remembers every hand that held it.", "I can wake a little more of that memory, for pearls."])
+stock = Array[MerchantOffer]([SubResource("Offer_sword"), SubResource("Offer_flask")])
+
+[node name="HostileNPC" parent="." instance=ExtResource("13_hostile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 0.15, -12.0)
 
 [node name="TestInteractable" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1, -3)

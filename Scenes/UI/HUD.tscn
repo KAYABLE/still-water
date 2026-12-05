@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/LockOnReticle.tscn" id="2_reticle"]
 [ext_resource type="Script" uid="uid://1wuwmqa7mp6c" path="res://Scripts/UI/EquipmentHUD.gd" id="3_xaom8"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/InteractionPrompt.tscn" id="4_prompt"]
+[ext_resource type="Script" path="res://Scripts/UI/pearl_counter.gd" id="5_pearl"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
 bg_color = Color(0, 0, 0, 0.57254905)
@@ -17,29 +18,6 @@ bg_color = Color(0, 0, 0, 0.36078432)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d0u6y"]
 bg_color = Color(0, 1, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3gngh"]
-bg_color = Color(0.14901961, 0.20784314, 0.1764706, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.5058824, 0.60784316, 0.47058824, 1)
-corner_radius_top_left = 40
-corner_radius_top_right = 40
-corner_radius_bottom_right = 40
-corner_radius_bottom_left = 40
-
-[sub_resource type="SystemFont" id="SystemFont_sd512"]
-font_names = PackedStringArray("SimSun-ExtB")
-font_weight = 999
-subpixel_positioning = 0
-
-[sub_resource type="LabelSettings" id="LabelSettings_entsu"]
-font = SubResource("SystemFont_sd512")
-font_size = 40
-font_color = Color(0, 1, 1, 1)
-outline_color = Color(0, 1, 1, 1)
 
 [node name="Hud" type="CanvasLayer" unique_id=1373071319]
 script = ExtResource("1_omqfp")
@@ -106,29 +84,6 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_d0u6y")
 max_value = 60.0
 value = 12.98
 show_percentage = false
-
-[node name="PearlIcon" type="Panel" parent="Root/PlayerHUD" unique_id=479065350]
-custom_minimum_size = Vector2(70, 70)
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.15
-anchor_bottom = 1.0
-offset_right = 0.099998474
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_3gngh")
-
-[node name="PearlAmount" type="Label" parent="Root/PlayerHUD/PearlIcon" unique_id=35340265]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.21400002
-anchor_top = 0.2
-anchor_right = 0.786
-anchor_bottom = 0.786
-offset_left = 0.01999855
-offset_right = -0.020000458
-offset_bottom = -0.020000458
-text = "99"
-label_settings = SubResource("LabelSettings_entsu")
 
 [node name="LockOnReticle" parent="Root" unique_id=546183922 instance=ExtResource("2_reticle")]
 anchors_preset = 0
@@ -249,6 +204,57 @@ grow_horizontal = 0
 theme_override_font_sizes/font_size = 12
 text = "test"
 horizontal_alignment = 2
+
+[node name="PearlCounter" type="Control" parent="Root" unique_id=479065350]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_pearl")
+
+[node name="Caption" type="Label" parent="Root/PearlCounter" unique_id=35340264]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -96.0
+offset_right = -62.0
+offset_bottom = -72.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.369, 0.439, 0.486, 1)
+theme_override_font_sizes/font_size = 12
+text = "PEARLS"
+horizontal_alignment = 2
+
+[node name="Amount" type="Label" parent="Root/PearlCounter" unique_id=35340265]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -76.0
+offset_right = -62.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.863, 0.902, 0.918, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.035, 0.055, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 30
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="InteractionPrompt" parent="Root" instance=ExtResource("4_prompt")]
 anchors_preset = -1

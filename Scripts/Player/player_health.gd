@@ -32,3 +32,10 @@ func heal(amount: float) -> void:
 
 	health = clampf(health + amount, 0.0, max_health)
 	health_changed.emit(health, max_health)
+
+
+## Exact value, used when loading a save (heal() is intentionally a
+## no-op on a zero-health body).
+func restore(value: float) -> void:
+	health = clampf(value, 0.0, max_health)
+	health_changed.emit(health, max_health)

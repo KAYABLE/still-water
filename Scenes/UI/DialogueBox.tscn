@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://dnbd8uga54n2m"]
+
+[ext_resource type="Script" uid="uid://jt23jajugvw8" path="res://Scripts/UI/dialogue_box.gd" id="1_dialogue"]
+[ext_resource type="Script" uid="uid://dd6lmbyddgxir" path="res://Scripts/UI/gothic_frame.gd" id="2_gothic"]
+
+[node name="DialogueBox" type="CanvasLayer" unique_id=392866535]
+process_mode = 3
+layer = 30
+script = ExtResource("1_dialogue")
+
+[node name="Root" type="Control" parent="." unique_id=565296628]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Frame" type="PanelContainer" parent="Root" unique_id=1755564937]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 260.0
+offset_top = -208.0
+offset_right = -260.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="GothicFrame" type="Control" parent="Root/Frame" unique_id=186639249]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_gothic")
+
+[node name="Margin" type="MarginContainer" parent="Root/Frame" unique_id=1923679674]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Root/Frame/Margin" unique_id=75909945]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Speaker" type="Label" parent="Root/Frame/Margin/VBox" unique_id=1224454954]
+layout_mode = 2
+theme_type_variation = &"SectionHeader"
+text = "Speaker"
+
+[node name="Divider" type="ColorRect" parent="Root/Frame/Margin/VBox" unique_id=780958119]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.141, 0.22, 0.29, 1)
+
+[node name="Text" type="Label" parent="Root/Frame/Margin/VBox" unique_id=1481385427]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Body"
+text = "Dialogue text."
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="Root/Frame/Margin/VBox" unique_id=2075791871]
+layout_mode = 2
+theme_type_variation = &"Hint"
+text = "E — next"
+horizontal_alignment = 2

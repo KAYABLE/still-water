@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Interaction/pickup_zone.gd" id="1_pickup"]
+[ext_resource type="Script" path="res://Scripts/Interaction/interactable.gd" id="2_interactable"]
+
+[sub_resource type="Resource" id="Resource_pickup"]
+script = ExtResource("2_interactable")
+prompt_text = "Pick up"
+type = 3
+interaction_range = 2.0
+hold_duration = 0.0
+cooldown = 0.0
+one_time = true
+enabled = true
+
+[sub_resource type="SphereShape3D" id="SphereShape_pickup"]
+radius = 0.55
+
+[node name="ItemPickup" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_pickup")
+interactable = SubResource("Resource_pickup")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("SphereShape_pickup")

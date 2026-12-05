@@ -36,6 +36,12 @@ var _right_mesh: Node3D = null
 var _left_mesh: Node3D = null
 var _right_item: EquipmentData = null
 var _left_item: EquipmentData = null
+var _style_applied: bool = false
+
+## DS1 wepmotion category for unarmed. With no weapon in the right hand
+## the animator is rebuilt around the fist clips, so an empty loadout
+## fights with punches instead of swinging a phantom sword.
+const FISTS_STYLE_CATEGORY: int = 42
 
 
 func _ready() -> void:
@@ -52,6 +58,8 @@ func _ready() -> void:
 	if _controller != null:
 		_equip_right(_controller.get_active_right())
 		_equip_left(_controller.get_active_left())
+	else:
+		_apply_weapon_style(null)
 
 
 ## Current right-hand mesh (the weapon). Used by CombatController
@@ -75,7 +83,11 @@ func _on_slot_changed(slot: StringName, item: Resource) -> void:
 
 
 func _equip_right(item: EquipmentData) -> void:
-	if item == _right_item and (item == null or is_instance_valid(_right_mesh)):
+	if (
+		_style_applied
+		and item == _right_item
+		and (item == null or is_instance_valid(_right_mesh))
+	):
 		return
 	_free_right()
 	_right_item = item
@@ -126,6 +138,7 @@ func _spawn(item: EquipmentData, socket: Node3D) -> Node3D:
 ## rebuilds its graph around that class's idle / walk / jog / run /
 ## attack / block clips. Any weapon class works because the style is
 ## derived from the DS1 wepmotion category when no explicit style is set.
+## An empty right hand falls back to the unarmed (fists) style.
 func _apply_weapon_style(item: EquipmentData) -> void:
 	if _animator == null:
 		return
@@ -138,5 +151,8 @@ func _apply_weapon_style(item: EquipmentData) -> void:
 		elif style == null and item is ShieldData:
 			style = WeaponAnimationStyle.for_category((item as ShieldData).wepmotion_category)
 
-	if style != null:
-		_animator.apply_weapon_style(style)
+	if style == null:
+		style = WeaponAnimationStyle.for_category(FISTS_STYLE_CATEGORY)
+
+	_style_applied = true
+	_animator.apply_weapon_style(style)

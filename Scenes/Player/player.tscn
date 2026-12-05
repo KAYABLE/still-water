@@ -90,10 +90,10 @@ starting_items = [ExtResource("12_sword"), ExtResource("16_axe"), ExtResource("1
 
 [node name="LockOn" type="Node" parent="." unique_id=1868712471]
 script = ExtResource("8_lockon")
-target_height_offset = 0.5
+target_height_offset = 1.0
 
 [node name="LockOnCamera" type="Camera3D" parent="." unique_id=959681516]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 2.0, -5.2)
 
 [node name="PlayerDefense" type="Node" parent="." unique_id=546146234]
 script = ExtResource("18_hnuln")

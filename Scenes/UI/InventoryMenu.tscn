@@ -1,18 +1,22 @@
 [gd_scene format=3 uid="uid://y7r2ohljoctk"]
 
 [ext_resource type="Script" uid="uid://ba745q8gv3txv" path="res://Scripts/UI/inventory_menu.gd" id="1_script"]
+[ext_resource type="Script" path="res://Scripts/UI/gothic_frame.gd" id="2_gothic"]
 
 [sub_resource type="StyleBoxFlat" id="sb_frame"]
-bg_color = Color(0.07, 0.07, 0.09, 0.97)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.28, 0.26, 0.22, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+bg_color = Color(0.031, 0.055, 0.078, 0.97)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.141, 0.22, 0.29, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="ButtonGroup" id="bg_tabs"]
 
@@ -30,26 +34,31 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Dim" type="ColorRect" parent="Root" unique_id=779143567]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 color = Color(0, 0, 0, 0)
 
 [node name="Frame" type="PanelContainer" parent="Root" unique_id=402499780]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 0.49400002
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -490.0
-offset_top = -300.0
-offset_right = 490.0
-offset_bottom = 300.0
+anchor_bottom = 0.49400002
+offset_left = -445.0
+offset_top = -313.112
+offset_right = 445.0
+offset_bottom = 312.888
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("sb_frame")
+
+[node name="GothicFrame" type="Control" parent="Root/Frame"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_gothic")
 
 [node name="Margin" type="MarginContainer" parent="Root/Frame" unique_id=1380085104]
 layout_mode = 2
@@ -149,7 +158,7 @@ autowrap_mode = 3
 
 [node name="DetailStats" type="Label" parent="Root/Frame/Margin/VBox/Content/ItemsView/Detail" unique_id=2037281067]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.78, 0.72, 1)
+theme_override_colors/font_color = Color(0.576, 0.651, 0.69, 1)
 autowrap_mode = 3
 
 [node name="EquipButton" type="Button" parent="Root/Frame/Margin/VBox/Content/ItemsView/Detail" unique_id=1587949160]
@@ -157,69 +166,132 @@ layout_mode = 2
 disabled = true
 text = "Equip"
 
+[node name="DropButton" type="Button" parent="Root/Frame/Margin/VBox/Content/ItemsView/Detail" unique_id=1587949161]
+layout_mode = 2
+disabled = true
+text = "Drop"
+
 [node name="EquipmentView" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content" unique_id=258795962]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 10
-
-[node name="TopRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView" unique_id=472639982]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 20
-
-[node name="MagicBlock" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow" unique_id=376153518]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
-
-[node name="MagicHeader" type="Label" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow/MagicBlock" unique_id=691641409]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.69, 0.561, 0.29, 1)
-theme_override_font_sizes/font_size = 16
-text = "Magic  ·  top slot"
-
-[node name="MagicRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow/MagicBlock" unique_id=1689156403]
-layout_mode = 2
-size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="HandsBlock" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow" unique_id=291218622]
+[node name="HandsBlock" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView" unique_id=291218622]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
-[node name="HandsHeader" type="Label" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow/HandsBlock" unique_id=1987417019]
+[node name="HandsHeader" type="Label" parent="Root/Frame/Margin/VBox/Content/EquipmentView/HandsBlock" unique_id=1987417019]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.69, 0.561, 0.29, 1)
-theme_override_font_sizes/font_size = 16
-text = "Hands"
+theme_override_colors/font_color = Color(0.753, 0.706, 0.541, 1)
+theme_override_font_sizes/font_size = 15
+text = "Hands  ·  click a slot to equip"
 
-[node name="HandsRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/TopRow/HandsBlock" unique_id=1889252296]
+[node name="HandsRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/HandsBlock" unique_id=1889252296]
 layout_mode = 2
-size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="MagicBlock" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView" unique_id=376153518]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MagicHeader" type="Label" parent="Root/Frame/Margin/VBox/Content/EquipmentView/MagicBlock" unique_id=691641409]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.753, 0.706, 0.541, 1)
+theme_override_font_sizes/font_size = 15
+text = "Magic  ·  top slot"
+
+[node name="MagicRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/MagicBlock" unique_id=1689156403]
+layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="ItemsBlock" type="VBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView" unique_id=1461724109]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="ItemsHeader" type="Label" parent="Root/Frame/Margin/VBox/Content/EquipmentView/ItemsBlock" unique_id=469172240]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.69, 0.561, 0.29, 1)
-theme_override_font_sizes/font_size = 16
-text = "Items"
+theme_override_colors/font_color = Color(0.753, 0.706, 0.541, 1)
+theme_override_font_sizes/font_size = 15
+text = "Items  ·  consumables"
 
-[node name="ItemsRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/ItemsBlock" unique_id=1428487924]
+[node name="ItemsGrid" type="GridContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView/ItemsBlock" unique_id=1428487924]
 layout_mode = 2
-size_flags_vertical = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 5
+
+[node name="ActionsRow" type="HBoxContainer" parent="Root/Frame/Margin/VBox/Content/EquipmentView" unique_id=1461724110]
+layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="PlaceholderNote" type="Label" parent="Root/Frame/Margin/VBox/Content/EquipmentView" unique_id=268643449]
+[node name="Spacer" type="Control" parent="Root/Frame/Margin/VBox/Content/EquipmentView/ActionsRow" unique_id=1461724111]
 layout_mode = 2
-theme_type_variation = &"Hint"
-text = "Placeholder layout — well bottle charges and slot wiring come later."
-horizontal_alignment = 1
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="UnequipAllButton" type="Button" parent="Root/Frame/Margin/VBox/Content/EquipmentView/ActionsRow" unique_id=1461724112]
+layout_mode = 2
+text = "Unequip All"
+
+[node name="Picker" type="PanelContainer" parent="Root" unique_id=1500000001]
+visible = false
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -230.0
+offset_right = 260.0
+offset_bottom = 230.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("sb_frame")
+
+[node name="Margin" type="MarginContainer" parent="Root/Picker" unique_id=1500000002]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Root/Picker/Margin" unique_id=1500000003]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PickerTitle" type="Label" parent="Root/Picker/Margin/VBox" unique_id=1500000004]
+layout_mode = 2
+theme_type_variation = &"SectionHeader"
+text = "Slot"
+
+[node name="PickerScroll" type="ScrollContainer" parent="Root/Picker/Margin/VBox" unique_id=1500000005]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="PickerList" type="VBoxContainer" parent="Root/Picker/Margin/VBox/PickerScroll" unique_id=1500000006]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Actions" type="HBoxContainer" parent="Root/Picker/Margin/VBox" unique_id=1500000007]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PickerEmpty" type="Button" parent="Root/Picker/Margin/VBox/Actions" unique_id=1500000008]
+layout_mode = 2
+text = "Empty"
+
+[node name="Spacer" type="Control" parent="Root/Picker/Margin/VBox/Actions" unique_id=1500000009]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="PickerCancel" type="Button" parent="Root/Picker/Margin/VBox/Actions" unique_id=1500000010]
+layout_mode = 2
+text = "Cancel"

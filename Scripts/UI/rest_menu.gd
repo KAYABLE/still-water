@@ -33,9 +33,6 @@ signal closed
 
 var _open: bool = false
 
-## Mouse mode from before the menu opened, handed back on close.
-var _saved_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_CAPTURED
-
 
 func _ready() -> void:
 	# Hidden until a well asks for it; pausing is only ever driven by
@@ -51,9 +48,12 @@ func _ready() -> void:
 	travel_button.disabled = true
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if not _open:
 		return
+	# _input rather than _unhandled_input: the menu pauses the tree, and
+	# this layer runs at PROCESS_MODE_ALWAYS so Escape always gets here,
+	# focus or no focus.
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
@@ -68,7 +68,6 @@ func open() -> void:
 
 	# The cursor is captured by the player camera during play; a menu
 	# you can click needs it back.
-	_saved_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	# The contextual prompt belongs to the world, not to this menu:
@@ -91,7 +90,8 @@ func close() -> void:
 	visible = false
 	get_tree().paused = false
 
-	Input.mouse_mode = _saved_mouse_mode
+	# Back to gameplay: recapture the cursor so the camera responds again.
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 	# The interactor was frozen while paused, so it never re-emitted
 	# target_changed. Repaint by hand or the prompt stays hidden.

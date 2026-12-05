@@ -60,6 +60,13 @@ func toggle_lock() -> void:
 		_set_lock(target)
 
 
+## Public break, used when the player dies: the camera should not keep
+## staring at an enemy after the character is gone.
+func clear_lock() -> void:
+	if current_target != null:
+		_clear_lock()
+
+
 # ==================================================
 # ACQUISITION
 # ==================================================

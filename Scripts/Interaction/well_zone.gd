@@ -43,6 +43,12 @@ func _execute(interactor: Node) -> void:
 	if _in_rest_sequence:
 		return
 
+	# Touching a well makes it the death checkpoint from now on. The
+	# save manager stores the stand spot in front of it.
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method("set_checkpoint"):
+		save_manager.call("set_checkpoint", self)
+
 	_restore(interactor)
 	last_resurrect_count = resurrect_world()
 	rested.emit(interactor)

@@ -29,6 +29,20 @@ func end_attack() -> void:
 	attacking = false
 
 
+## Area enter signals only fire when something crosses into a live hitbox.
+## A target already standing inside the swing when the window opens would
+## never emit, so keep sweeping the overlaps while the window is open.
+## hit_targets dedupes against the enter signals.
+func _physics_process(_delta: float) -> void:
+	if not attacking or not attack_hitbox.monitoring:
+		return
+
+	for area in attack_hitbox.get_overlapping_areas():
+		_on_area_entered(area)
+	for body in attack_hitbox.get_overlapping_bodies():
+		_on_body_entered(body)
+
+
 func _on_area_entered(area: Area3D) -> void:
 	if not attacking:
 		return

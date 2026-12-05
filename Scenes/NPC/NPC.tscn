@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/NPC/npc.gd" id="1_npc"]
+[ext_resource type="PackedScene" path="res://Scenes/Player/animation/y_bot.tscn" id="2_model"]
+[ext_resource type="Script" path="res://Scripts/Interaction/interaction_zone.gd" id="3_zone"]
+[ext_resource type="Script" path="res://Scripts/Interaction/interactable.gd" id="4_interactable"]
+[ext_resource type="Script" path="res://Scripts/NPC/hostility.gd" id="5_hostility"]
+[ext_resource type="Script" path="res://Scripts/Combat/Hurtbox.gd" id="6_hurtbox"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemies/EnemyHealthBar.tscn" id="7_healthbar"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
+radius = 0.35
+height = 1.7
+
+[sub_resource type="SphereShape3D" id="SphereShape_zone"]
+radius = 3.5
+
+[sub_resource type="Resource" id="Interactable_npc"]
+script = ExtResource("4_interactable")
+prompt_text = "Talk"
+type = 1
+interaction_range = 3.0
+cooldown = 0.5
+
+[node name="NPC" type="CharacterBody3D"]
+script = ExtResource("1_npc")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="UAL1_Standard" parent="Model" instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape_body")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("6_hurtbox")
+target_path = NodePath("../Hostility")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape_body")
+
+[node name="Hostility" type="Node" parent="."]
+script = ExtResource("5_hostility")
+
+[node name="HealthBar" parent="." instance=ExtResource("7_healthbar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+enemy_path = NodePath("../Hostility")
+
+[node name="InteractionZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("3_zone")
+interactable = SubResource("Interactable_npc")
+stand_spot_path = NodePath("StandSpot")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionZone"]
+shape = SubResource("SphereShape_zone")
+
+[node name="StandSpot" type="Marker3D" parent="InteractionZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.4)

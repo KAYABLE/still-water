@@ -4,20 +4,28 @@ extends PanelContainer
 # EQUIPMENT SLOT
 #
 # One card in the equipment menu: a slot name
-# ("Right Hand", "Spell 1", "Item 1"), the item icon,
+# ("Right Hand 1", "Spell 2", "Item 4"), the item icon,
 # its display name and a type/count line. Built by
-# InventoryMenu for the hand, magic and item rows.
+# InventoryMenu for the hand, magic and item banks.
 #
 # Active quick slots (the ones the wheel currently
 # points at) get a gold border so the menu mirrors the
 # HUD. Empty slots stay visible so the shape of the
-# loadout reads at a glance.
+# loadout reads at a glance, and clicking any card
+# emits `pressed` so the menu can open its item picker.
 # ==================================================
+
+signal pressed
 
 @onready var slot_label: Label = $VBox/SlotLabel
 @onready var icon_rect: TextureRect = $VBox/Icon
 @onready var name_label: Label = $VBox/NameLabel
 @onready var sub_label: Label = $VBox/SubLabel
+
+
+func _ready() -> void:
+	mouse_entered.connect(_on_hover.bind(true))
+	mouse_exited.connect(_on_hover.bind(false))
 
 
 func setup(
@@ -45,3 +53,17 @@ func setup(
 		add_theme_stylebox_override("panel", UIStyle.panel_stylebox(UIStyle.PANEL_RAISED, UIStyle.GOLD))
 	else:
 		remove_theme_stylebox_override("panel")
+
+
+func _gui_input(event: InputEvent) -> void:
+	if (
+		event is InputEventMouseButton
+		and event.pressed
+		and event.button_index == MOUSE_BUTTON_LEFT
+	):
+		accept_event()
+		pressed.emit()
+
+
+func _on_hover(entered: bool) -> void:
+	self_modulate = Color(1.25, 1.25, 1.3) if entered else Color.WHITE

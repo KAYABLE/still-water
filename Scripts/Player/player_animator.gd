@@ -107,6 +107,10 @@ var _blend: float = 0.0
 ## -1 means "use real capsule speed".
 var _scripted_blend: float = -1.0
 
+## Set when the death clip takes over the AnimationPlayer. The tree is
+## switched off and nothing else should drive the body afterwards.
+var _dead: bool = false
+
 ## 0 = free locomotion, 1 = locked-on strafe set. Smoothed here so a
 ## lock-on toggle never pops the body into a different pose.
 var _lock_on_blend: float = 0.0
@@ -134,7 +138,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _tree == null:
+	if _tree == null or _dead:
 		return
 
 	# Runs as a child of the Player, so `velocity` here is already the
@@ -187,6 +191,24 @@ func is_two_handed() -> bool:
 	return _two_handed
 
 
+## Fades every damage-reaction clip out at once. Called when a dodge
+## cancels a hit reaction, so the roll starts from its own first frame
+## instead of waiting for the hit pose to finish. The cancelled flag
+## keeps the fading clip from re-locking the capsule while it fades.
+var _hit_reaction_cancelled: bool = false
+
+
+func cancel_hit_reactions() -> void:
+	if _tree == null:
+		return
+	_hit_reaction_cancelled = true
+	for node_name in HIT_REACTIONS:
+		_tree.set(
+			"parameters/%s/request" % node_name,
+			AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT
+		)
+
+
 ## Pushed by the equipment / defense system so block clips match the
 ## equipped shield. Greatshields use the greatshield pose, a shield in
 ## the right hand (or two-handed) uses the a15 Two-Handed Shield set.
@@ -230,7 +252,83 @@ func _rebuild_tree() -> void:
 	_attack_anim = _tree_node(root, &"AttackAnim") as AnimationNodeAnimation
 	_parry_anim = _tree_node(root, &"ParryAnim") as AnimationNodeAnimation
 
+	_hit_reaction_cancelled = false
+	_apply_strafe_time_scale()
 	_reapply_state()
+
+
+## The locked-on set is authored at walking pace, except the forward
+## point which uses the native jog clip. Both are time-scaled to the
+## lock-on speed: the jog against jog speed, the strafe clips against
+## walk speed. Idle (point 0) is left alone.
+func _apply_strafe_time_scale() -> void:
+	if _tree == null:
+		return
+
+	var root := _tree.tree_root as AnimationNodeBlendTree
+	if root == null or not root.has_node(&"StrafeLocomotion"):
+		return
+
+	var space := root.get_node(&"StrafeLocomotion") as AnimationNodeBlendSpace2D
+	var anim_player := _get_animation_player()
+	if space == null or anim_player == null:
+		return
+
+	var walk_ratio := _lock_on_speed_ratio()
+	var jog_ratio := _jog_speed_ratio()
+
+	for i in range(1, space.get_blend_point_count()):
+		var ratio := jog_ratio if i == 1 else walk_ratio
+		if ratio <= 1.01:
+			continue
+
+		var point := space.get_blend_point_node(i) as AnimationNodeAnimation
+		if point == null:
+			continue
+		var clip: StringName = point.animation
+		if clip == &"" or not anim_player.has_animation(clip):
+			continue
+		var length := anim_player.get_animation(clip).length
+		if length <= 0.0:
+			continue
+		point.use_custom_timeline = true
+		# Stretch the whole clip over the shorter timeline and keep it
+		# looping. Without both, Godot plays only the first
+		# timeline_length seconds and freezes on the last pose, which
+		# reads as "locked on but standing still".
+		point.stretch_time_scale = true
+		point.loop_mode = Animation.LOOP_LINEAR
+		point.timeline_length = length / ratio
+
+
+## How much faster the locked-on strafe clips must play to match the
+## player's lock-on speed. Falls back to 1.0 (normal speed) when the
+## speeds are not available.
+func _lock_on_speed_ratio() -> float:
+	return _speed_ratio(&"walk_speed")
+
+
+## Forward lock-on plays the jog clip, so it follows the jog's pace
+## instead of the walk's.
+func _jog_speed_ratio() -> float:
+	return _speed_ratio(&"jog_speed")
+
+
+func _speed_ratio(reference_property: StringName) -> float:
+	var body := get_parent()
+	if body == null:
+		return 1.0
+
+	var reference: Variant = body.get(reference_property)
+	var lock_speed: Variant = body.get("lock_on_speed")
+	if typeof(reference) != TYPE_FLOAT and typeof(reference) != TYPE_INT:
+		return 1.0
+	if typeof(lock_speed) != TYPE_FLOAT and typeof(lock_speed) != TYPE_INT:
+		return 1.0
+	if float(reference) <= 0.0:
+		return 1.0
+
+	return clampf(float(lock_speed) / float(reference), 1.0, 3.0)
 
 
 func _apply_block_clips() -> void:
@@ -360,6 +458,8 @@ func is_action_locked() -> bool:
 
 
 func is_hit_reacting() -> bool:
+	if _hit_reaction_cancelled:
+		return false
 	return _any_active(HIT_REACTIONS)
 
 
@@ -504,6 +604,11 @@ func play_oneshot(node_name: StringName) -> void:
 	if _tree == null:
 		return
 
+	# A fresh hit reaction clears the "cancelled" flag so the new clip
+	# can root the capsule again.
+	if HIT_REACTIONS.has(node_name):
+		_hit_reaction_cancelled = false
+
 	_tree.set(
 		"parameters/%s/request" % node_name,
 		AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
@@ -525,6 +630,64 @@ func is_oneshot_active(node_name: StringName) -> bool:
 		return false
 
 	return bool(_tree.get("parameters/%s/active" % node_name))
+
+
+# ==================================================
+# DEATH
+# ==================================================
+# Health hitting zero hands the body to the death clip and switches the
+# tree off, so nothing blends locomotion back over the corpse. The last
+# frame is held until something (a future respawn/ragdoll) takes over.
+
+const DEATH_CLIP := &"UAL1_Standard_DS1_FixedFingers/Death01"
+
+
+## Plays the one-shot death clip directly on the AnimationPlayer and
+## leaves the body on its final pose. Returns the clip length, or 0.0
+## when no death clip exists.
+func play_death() -> float:
+	if _dead:
+		return 0.0
+
+	_dead = true
+	_resting = false
+
+	if _tree != null:
+		_tree.active = false
+
+	var player := _get_animation_player()
+	if player == null:
+		return 0.0
+
+	var clip := _find_death_clip(player)
+	if clip == &"":
+		return 0.0
+
+	var anim := player.get_animation(clip)
+	if anim != null:
+		anim.loop_mode = Animation.LOOP_NONE
+
+	player.play(clip)
+	player.seek(0.0, true)
+	return _clip_length(clip)
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+## The player's animation player can expose the same clip under the
+## library name, the bare name, or an imported variant. Match the id
+## rather than hard-coding one path.
+func _find_death_clip(player: AnimationPlayer) -> StringName:
+	if player.has_animation(DEATH_CLIP):
+		return DEATH_CLIP
+
+	for full_name in player.get_animation_list():
+		if String(full_name).ends_with("Death01"):
+			return full_name
+
+	return &""
 
 
 # ==================================================

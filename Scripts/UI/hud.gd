@@ -7,10 +7,7 @@ extends CanvasLayer
 
 @onready var health_bar: ProgressBar = $Root/PlayerHUD/HealthBar
 @onready var stamina_bar: ProgressBar = $Root/PlayerHUD/StaminaBar
-@onready var pearl_amount: Label = $Root/PlayerHUD/PearlIcon/PearlAmount
 @onready var lock_reticle: LockOnReticle = $Root/LockOnReticle
-
-var well_pearls: int = 99
 
 var lock_on: Node
 var camera: Camera3D
@@ -19,7 +16,9 @@ var lock_target: Node3D = null
 
 
 func _ready() -> void:
-	pearl_amount.text = str(well_pearls)
+	# Dialogue hides the whole HUD group so the box never closes over the
+	# equipment quick-slots; see dialogue_box.gd.
+	add_to_group(&"hud")
 
 	var hp = get_node_or_null(player_health_path)
 	if hp == null or not hp.has_signal("health_changed"):
